@@ -4,12 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ballast · 投资与复利的力量</title>
-<meta name="description" content="Ballast（压舱石）：交互式动画网页，用大白话和 11 年真实市场数据讲清攒工资与复利的长期鸿沟、控回撤的重要性，附实时复利与抗跌试算台。">
-<meta property="og:title" content="Ballast · 投资与复利的力量">
-<meta property="og:description" content="攒工资 vs 复利 · 大跌为何伤本金 · 11年真实A股与跨资产复利检验 · 交互式试算台">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://hj-smith.github.io/ballast/">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23F6F2EA' stroke='%230E6E50' stroke-width='2.5'/%3E%3Cline x1='7' y1='15' x2='25' y2='15' stroke='%230E6E50' stroke-width='2'/%3E%3Ccircle cx='16' cy='18.5' r='4.2' fill='%23B68228'/%3E%3C/svg%3E">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -134,11 +128,45 @@ html, body {
   left: max(4.5vw, 18px); right: max(4.5vw, 18px);
   bottom: calc(env(safe-area-inset-bottom, 0px) + 66px);
   z-index: 25;
-  display: grid; grid-template-columns: 350px 1fr; gap: 14px; align-items: end;
+  display: flex; flex-direction: column; gap: 8px;
   opacity: 0; pointer-events: none; transform: translateY(18px);
-  transition: opacity .4s ease, transform .45s cubic-bezier(.2,.8,.2,1);
+  transition: opacity .35s ease, transform .4s cubic-bezier(.2,.8,.2,1);
 }
 .lab.open { opacity: 1; pointer-events: auto; transform: none; }
+.lab-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  background: var(--paper-card);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--line-strong); border-radius: 999px;
+  padding: 6px 8px 6px 14px;
+  box-shadow: 0 8px 22px rgba(20, 35, 31, 0.08);
+  align-self: flex-start;
+  cursor: pointer; user-select: none;
+  max-width: 100%;
+}
+.lab-summary {
+  font-size: 12px; color: var(--ink-soft); font-weight: 500;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.lab-summary b {
+  font-family: var(--mono); color: var(--emerald); font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.lab-toggle {
+  flex: none;
+  font-family: var(--sans); font-size: 11.5px; font-weight: 700;
+  color: #FFFDF9; background: var(--emerald);
+  border: 0; border-radius: 999px;
+  padding: 5px 11px; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 4px;
+  transition: background .2s, transform .2s;
+  white-space: nowrap;
+}
+.lab-toggle:hover { background: var(--ink); }
+.lab-body {
+  display: grid; grid-template-columns: 350px 1fr; gap: 14px; align-items: end;
+}
+.lab.collapsed .lab-body { display: none; }
 .lab-panel {
   background: var(--paper-card);
   backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
@@ -224,16 +252,42 @@ html, body {
 button:focus-visible { outline: 2px solid var(--emerald); outline-offset: 2px; }
 
 @media (max-width: 960px) {
-  .lab { grid-template-columns: 1fr; gap: 8px; bottom: calc(env(safe-area-inset-bottom, 0px) + 56px); }
-  .lab-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+  .lab {
+    left: max(3.5vw, 12px); right: max(3.5vw, 12px);
+    gap: 6px; bottom: calc(env(safe-area-inset-bottom, 0px) + 56px);
+  }
+  .lab-head { align-self: stretch; border-radius: 12px; padding: 7px 9px 7px 12px; }
+  .lab-body {
+    grid-template-columns: 1fr; gap: 7px;
+    max-height: min(44vh, 300px);
+    overflow-y: auto; -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    padding-bottom: 2px;
+  }
+  .lab-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
   .brand-sub, .kbd-hint { display: none; }
+  body.scene-lab .caption p { display: none; }
+  body.scene-lab .caption { top: calc(env(safe-area-inset-top, 0px) + 52px); }
+  body.scene-lab .caption h1 { font-size: clamp(17px, 4.4vw, 23px); line-height: 1.2; }
+  body.scene-lab .cap-kicker { margin-bottom: 3px; font-size: 11px; }
 }
 @media (max-width: 680px) {
   .chap button { font-size: 0; padding-top: 11px; }
   .chap button.on { font-size: 11px; flex: 3.0; }
-  .lab-panel { padding: 10px 12px; }
-  .kpi-card { padding: 8px 10px; }
+  .lab-panel { padding: 9px 11px; border-radius: 12px; }
+  .lab-presets { gap: 4px; margin-bottom: 7px; }
+  .preset-btn { font-size: 11px; padding: 4px 8px; }
+  .ctrl { margin-bottom: 6px; }
+  .ctrl-row { font-size: 11.5px; margin-bottom: 2px; }
+  .shock-toggle { margin-top: 6px; padding-top: 6px; font-size: 11px; }
+  .kpi-card { padding: 7px 9px; border-radius: 10px; }
+  .kpi-card .k-lbl { font-size: 10.5px; margin-bottom: 2px; }
+  .kpi-card .k-val { font-size: 15px; }
+  .kpi-card .k-sub { font-size: 10px; margin-top: 2px; }
   .caption p { font-size: 12px; }
+}
+@media (max-height: 700px) and (max-width: 960px) {
+  .lab-body { max-height: 38vh; }
 }
 </style>
 </head>
@@ -260,6 +314,11 @@ button:focus-visible { outline: 2px solid var(--emerald); outline-offset: 2px; }
 </section>
 
 <section class="lab" id="lab" aria-label="复利与抗跌试算台">
+  <div class="lab-head" id="labHead" role="button" tabindex="0" aria-expanded="true" aria-controls="labBody">
+    <span class="lab-summary" id="labSummary">试算参数与结果</span>
+    <button class="lab-toggle" id="labToggleBtn" type="button">收起计算器 ▾</button>
+  </div>
+  <div class="lab-body" id="labBody">
   <div class="lab-panel">
     <div class="lab-presets" id="presetBar">
       <button class="preset-btn" data-mode="bank" type="button">存银行 2%</button>
@@ -307,6 +366,7 @@ button:focus-visible { outline: 2px solid var(--emerald); outline-offset: 2px; }
       <div class="k-sub" id="kDiffSub">—</div>
     </div>
   </div>
+  </div>
 </section>
 
 <nav class="bar" aria-label="章节控制">
@@ -347,6 +407,7 @@ const UI = {
   zh: {
     brandSub: '压舱石 · 个人稳健复利投资系统',
     labJump: '亲手算一算', labBack: '返回动画', langBtn: 'EN',
+    labHide: '收起计算器 ▾', labShow: '展开计算器 ▴',
     kbd: '空格暂停 · 左右切章', pause: '暂停', play: '播放',
     init: '手头启动资金', dca: '每月从工资攒下', yrs: '坚持年限',
     shock: '对比：第 5 年遇大熊市（稳控 −10% vs 狠跌 −45%）',
@@ -357,6 +418,7 @@ const UI = {
   en: {
     brandSub: 'Personal Compounding & Wealth System',
     labJump: 'Try Calculator', labBack: 'Resume Film', langBtn: '中文',
+    labHide: 'Hide Panel ▾', labShow: 'Show Panel ▴',
     kbd: 'Space Pause · ←→ Chapter', pause: 'Pause', play: 'Play',
     init: 'Starting Capital', dca: 'Monthly Salary Saved', yrs: 'Years',
     shock: 'Compare Year-5 bear market (−10% steady vs −45% crash)',
@@ -452,16 +514,17 @@ function drawBackdrop(t, sceneIdx) {
 function chartBox(isLab = false) {
   const capEl = $('cap');
   const capBottom = capEl ? capEl.getBoundingClientRect().bottom : 175;
-  const padL = Math.max(W * 0.06, 52);
-  const padR = Math.max(W * 0.055, 22);
-  const top = Math.max(capBottom + (W < 680 ? 16 : 24), 178);
+  const mobile = W < 680;
+  const padL = Math.max(W * 0.06, mobile ? 56 : 58);
+  const padR = Math.max(W * 0.055, mobile ? 14 : 22);
+  const top = Math.max(capBottom + (mobile ? 12 : 24), (isLab && W <= 960) ? 104 : (mobile ? 156 : 178));
   let bot = H - Math.max(H * 0.125, 86);
   if (isLab) {
     const labEl = $('lab');
-    const labTop = labEl && labEl.classList.contains('open') ? labEl.getBoundingClientRect().top : (H - (W < 960 ? 370 : 250));
-    bot = Math.min(bot, labTop - 22);
+    const labTop = labEl && labEl.classList.contains('open') ? labEl.getBoundingClientRect().top : (H - (W <= 960 ? 330 : 250));
+    bot = Math.min(bot, labTop - (mobile ? 22 : 24));
   }
-  return { x: padL, y: top, w: Math.max(220, W - padL - padR), h: Math.max(120, bot - top) };
+  return { x: padL, y: top, w: Math.max(200, W - padL - padR), h: Math.max(90, bot - top) };
 }
 
 // =========================================================================
@@ -1244,18 +1307,25 @@ function updateLabKPIs() {
     : (gain >= 0 ? `${gainPct.toFixed(0)}% from compounding` : 'Lost to heavy swings');
 
   const diff = Math.max(0, fin - deep.arr[deep.arr.length - 1]);
+  $('kDiff').textContent = (labState.mode === 'wild')
+    ? `−${fmtWan(simSeries(labState.init, labState.dca, labState.yrs, 'erp', false).arr[labState.yrs] - fin)}`
+    : (!labState.shock || labState.mode === 'bank')
+      ? (lang === 'zh' ? '勾选大熊市对比' : 'Check bear shock')
+      : `+${fmtWan(diff)}`;
   if (labState.mode === 'wild') {
-    const erpClean = simSeries(labState.init, labState.dca, labState.yrs, 'erp', false);
-    const lost = erpClean.arr[erpClean.arr.length - 1] - fin;
-    $('kDiff').textContent = `−${fmtWan(lost)}`;
     $('kDiffSub').textContent = lang === 'zh' ? '比稳健搭配少赚这么多' : 'Less than steady plan';
   } else if (!labState.shock || labState.mode === 'bank') {
-    $('kDiff').textContent = lang === 'zh' ? '勾选大熊市对比' : 'Check bear shock';
     $('kDiffSub').textContent = lang === 'zh' ? '看少跌一次能多留多少钱' : 'See crash impact';
   } else {
-    $('kDiff').textContent = `+${fmtWan(diff)}`;
     $('kDiffSub').textContent = lang === 'zh' ? '稳控 −10% 比狠跌 −45% 多留住' : 'Saved vs a −45% crash';
   }
+
+  const shortMode = lang === 'zh'
+    ? ({ bank: '银行2%', five: '好公司', core: '股债金稳配', erp: '稳配+低买', wild: '追涨杀跌' }[labState.mode])
+    : ({ bank: 'Bank', five: 'Good Firms', core: 'Balanced', erp: 'Bal+Value', wild: 'Swings' }[labState.mode]);
+  $('labSummary').innerHTML = lang === 'zh'
+    ? `<b>${fmtWan(fin)}</b> · ${labState.yrs}年 · ${shortMode}`
+    : `<b>${fmtWan(fin)}</b> · ${labState.yrs}y · ${shortMode}`;
 }
 
 function drawLabChart() {
@@ -1272,10 +1342,15 @@ function drawLabChart() {
   const yOf = v => B.y + B.h - (v / maxVal) * B.h;
 
   ctx.strokeStyle = C.line; ctx.lineWidth = 1;
+  const fmtAxis = v => {
+    if (lang === 'en') return v >= 1000 ? `${(v/100).toFixed(1)}M` : `${Math.round(v*10)}k`;
+    if (v >= 10000) return `${(v/10000).toFixed(1)}亿`;
+    return `${Math.round(v)}万`;
+  };
   for (let k = 1; k <= 4; k++) {
     const v = (maxVal * k) / 4.4, y = yOf(v);
     ctx.beginPath(); ctx.moveTo(B.x, y); ctx.lineTo(B.x + B.w, y); ctx.stroke();
-    txt(fmtWan(v), B.x - 8, y, { a: 'right', s: 10, f: 'mono', c: C.muted });
+    txt(fmtAxis(v), B.x - 7, y, { a: 'right', s: 10, f: 'mono', c: C.muted });
   }
   const step = yrs > 24 ? 5 : yrs > 12 ? 3 : 2;
   for (let y = 0; y <= yrs; y += step) {
@@ -1296,21 +1371,28 @@ function drawLabChart() {
   ctx.closePath();
   ctx.fillStyle = labState.mode === 'wild' ? 'rgba(194, 62, 46, 0.12)' : 'rgba(182, 130, 40, 0.24)'; ctx.fill();
 
+  const rightLabels = [];
   if (deep) {
     ctx.save(); ctx.setLineDash([5, 4]); ctx.strokeStyle = C.crimson; ctx.lineWidth = 2.0;
     ctx.beginPath();
     for (let y = 0; y <= yrs; y++) y ? ctx.lineTo(xOf(y), yOf(deep.arr[y])) : ctx.moveTo(xOf(y), yOf(deep.arr[y]));
     ctx.stroke(); ctx.restore();
-    txt((lang === 'zh' ? '若中途狠跌 −45%：' : 'With −45% crash: ') + fmtWan(deep.arr[yrs]),
-        xOf(yrs) - 8, Math.min(B.y + B.h - 28, yOf(deep.arr[yrs]) + 22), { a: 'right', s: 10.5, f: 'mono', c: C.crimson, w: 600 });
+    rightLabels.push({
+      y: yOf(deep.arr[yrs]) + 10,
+      text: (lang === 'zh' ? (W < 520 ? '狠跌−45%：' : '若中途狠跌 −45%：') : '−45% crash: ') + fmtWan(deep.arr[yrs]),
+      s: W < 520 ? 10 : 10.5, c: C.crimson, w: 600
+    });
   }
   if (erpRef) {
     ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = C.emerald; ctx.lineWidth = 2.0;
     ctx.beginPath();
     for (let y = 0; y <= yrs; y++) y ? ctx.lineTo(xOf(y), yOf(erpRef.arr[y])) : ctx.moveTo(xOf(y), yOf(erpRef.arr[y]));
     ctx.stroke(); ctx.restore();
-    txt((lang === 'zh' ? '对比稳健搭配：' : 'Steady plan: ') + fmtWan(erpRef.arr[yrs]),
-        xOf(yrs) - 8, Math.max(B.y + 12, yOf(erpRef.arr[yrs]) - 11), { a: 'right', s: 11, f: 'mono', c: C.emerald, w: 700 });
+    rightLabels.push({
+      y: yOf(erpRef.arr[yrs]) - 10,
+      text: (lang === 'zh' ? '对比稳健：' : 'Steady: ') + fmtWan(erpRef.arr[yrs]),
+      s: W < 520 ? 10.5 : 11, c: C.emerald, w: 700
+    });
   }
 
   // Salary saved line + direct label
@@ -1318,8 +1400,11 @@ function drawLabChart() {
   ctx.beginPath();
   for (let y = 0; y <= yrs; y++) y ? ctx.lineTo(xOf(y), yOf(main.princ[y])) : ctx.moveTo(xOf(y), yOf(main.princ[y]));
   ctx.stroke();
-  txt((lang === 'zh' ? '只攒工资 ' : 'Salary only ') + fmtWan(main.princ[yrs]),
-      xOf(yrs) - 8, Math.min(B.y + B.h - 8, yOf(main.princ[yrs]) - 9), { a: 'right', s: 10.5, c: C.soft, f: 'mono' });
+  rightLabels.push({
+    y: yOf(main.princ[yrs]) - 8,
+    text: (lang === 'zh' ? '只攒工资 ' : 'Salary ') + fmtWan(main.princ[yrs]),
+    s: W < 520 ? 10 : 10.5, c: C.soft, w: 500
+  });
 
   const mCol = MODES[labState.mode].col;
   ctx.strokeStyle = mCol; ctx.lineWidth = 3.2; ctx.lineCap = 'round';
@@ -1329,7 +1414,31 @@ function drawLabChart() {
 
   ctx.fillStyle = C.card; ctx.strokeStyle = mCol; ctx.lineWidth = 2.6;
   ctx.beginPath(); ctx.arc(xOf(yrs), yOf(main.arr[yrs]), 5.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-  txt(fmtWan(main.arr[yrs]), xOf(yrs) - 10, Math.max(B.y + 12, yOf(main.arr[yrs]) - 14), { a: 'right', s: 13.5, f: 'mono', c: mCol, w: 700 });
+  rightLabels.push({
+    y: yOf(main.arr[yrs]) - 13,
+    text: fmtWan(main.arr[yrs]),
+    s: W < 520 ? 12.5 : 13.5, c: mCol, w: 700
+  });
+
+  // Prevent right-edge endpoint labels from colliding vertically on compact screens
+  rightLabels.sort((a, b) => a.y - b.y);
+  const minGap = W < 520 ? 14 : 16;
+  const minY = B.y + 10, maxY = B.y + B.h - 8;
+  for (let i = 0; i < rightLabels.length; i++) {
+    rightLabels[i].y = clamp(rightLabels[i].y, minY, maxY);
+    if (i > 0 && rightLabels[i].y - rightLabels[i - 1].y < minGap) {
+      rightLabels[i].y = rightLabels[i - 1].y + minGap;
+    }
+  }
+  for (let i = rightLabels.length - 1; i >= 0; i--) {
+    if (rightLabels[i].y > maxY) rightLabels[i].y = maxY;
+    if (i < rightLabels.length - 1 && rightLabels[i + 1].y - rightLabels[i].y < minGap) {
+      rightLabels[i].y = Math.max(minY, rightLabels[i + 1].y - minGap);
+    }
+  }
+  rightLabels.forEach(lb => {
+    txt(lb.text, xOf(yrs) - 8, lb.y, { a: 'right', s: lb.s, f: 'mono', c: lb.c, w: lb.w });
+  });
 }
 
 // =========================================================================
@@ -1383,8 +1492,26 @@ function syncPlayBtn() {
 }
 syncPlayBtn();
 
+let labCollapsed = false;
+function syncLabCollapse() {
+  $('lab').classList.toggle('collapsed', labCollapsed);
+  $('labHead').setAttribute('aria-expanded', String(!labCollapsed));
+  $('labToggleBtn').textContent = labCollapsed ? UI[lang].labShow : UI[lang].labHide;
+}
+function toggleLabCollapse(e) {
+  if (e) e.stopPropagation();
+  labCollapsed = !labCollapsed;
+  syncLabCollapse();
+}
+$('labHead').onclick = toggleLabCollapse;
+$('labToggleBtn').onclick = toggleLabCollapse;
+$('labHead').onkeydown = e => {
+  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleLabCollapse(e); }
+};
+
 function updateCaption(i, instant = false) {
   const isLab = (i === SCENES.length - 1);
+  document.body.classList.toggle('scene-lab', isLab);
   $('lab').classList.toggle('open', isLab);
   $('labJumpBtn').classList.toggle('active', isLab);
   $('labJumpBtn').textContent = isLab ? UI[lang].labBack : UI[lang].labJump;
@@ -1433,7 +1560,7 @@ function applyLang() {
   $('kLblDiff').textContent = u.kDiff;
   [...chapBar.children].forEach((b, k) => b.lastChild.textContent = u.chapters[k]);
   document.querySelectorAll('.preset-btn').forEach(b => { b.textContent = u.presets[b.dataset.mode]; });
-  syncSliderLabels(); updateLabKPIs(); syncPlayBtn();
+  syncSliderLabels(); updateLabKPIs(); syncPlayBtn(); syncLabCollapse();
   updateCaption(Math.max(0, curScene), true);
 }
 

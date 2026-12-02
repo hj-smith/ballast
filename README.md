@@ -2,6 +2,8 @@
 
 **在线体验 / Live Demo**：https://hj-smith.github.io/ballast/
 
+**软件源码仓库 / Source Code**：https://github.com/hj-smith/ballast-app
+
 一个交互式动画网页，用通俗语言与 2015–2026 年 11 年真实市场检验数据，直观呈现：
 
 1. **攒工资 vs 复利**：同样每年攒下 15 万，30 年直线攒钱与 10% 复利的鸿沟，以及第 12 年「钱赚的钱 ＞ 一年攒的工资」的拐点。
