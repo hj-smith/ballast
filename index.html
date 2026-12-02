@@ -1,0 +1,1523 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ballast · 投资与复利的力量</title>
+<meta name="description" content="Ballast（压舱石）：交互式动画网页，用大白话和 11 年真实市场数据讲清攒工资与复利的长期鸿沟、控回撤的重要性，附实时复利与抗跌试算台。">
+<meta property="og:title" content="Ballast · 投资与复利的力量">
+<meta property="og:description" content="攒工资 vs 复利 · 大跌为何伤本金 · 11年真实A股与跨资产复利检验 · 交互式试算台">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://hj-smith.github.io/ballast/">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23F6F2EA' stroke='%230E6E50' stroke-width='2.5'/%3E%3Cline x1='7' y1='15' x2='25' y2='15' stroke='%230E6E50' stroke-width='2'/%3E%3Ccircle cx='16' cy='18.5' r='4.2' fill='%23B68228'/%3E%3C/svg%3E">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;700;900&display=swap">
+<style>
+/* DESIGN DIRECTION: Ballast — Warm Archival Editorial × Precision Horology
+   Alabaster paper ground, deep forest obsidian ink, sovereign emerald curves,
+   burnished gold compounding ribbons, editorial vermilion loss warnings.
+   Zero jargon, 100% real 11-year verified curves, live interactive sandbox. */
+:root {
+  color-scheme: light;
+  --paper: #F6F2EA;
+  --paper-card: rgba(255, 253, 249, 0.94);
+  --paper-solid: #FFFDF9;
+  --ink: #14231F;
+  --ink-soft: #465953;
+  --ink-muted: #768882;
+  --emerald: #0E6E50;
+  --gold: #B68228;
+  --crimson: #C23E2E;
+  --cobalt: #255A8A;
+  --line: rgba(20, 35, 31, 0.13);
+  --line-strong: rgba(20, 35, 31, 0.24);
+  --serif: "Noto Serif SC", "Cormorant Garamond", Georgia, serif;
+  --sans: "Noto Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+* { box-sizing: border-box; margin: 0; min-width: 0; }
+html, body {
+  height: 100%; width: 100%; overflow: hidden;
+  background: var(--paper); color: var(--ink);
+  font-family: var(--sans); -webkit-font-smoothing: antialiased;
+}
+
+#stage { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; }
+
+.mast {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + clamp(12px, 2vh, 20px));
+  left: max(4.5vw, 18px, env(safe-area-inset-left, 0px));
+  right: max(4.5vw, 18px, env(safe-area-inset-right, 0px));
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  z-index: 20; pointer-events: none;
+}
+.brand {
+  pointer-events: auto;
+  display: inline-flex; align-items: center; gap: 10px;
+  background: rgba(255, 253, 249, 0.86);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--line); border-radius: 999px;
+  padding: 6px 15px 6px 10px; cursor: pointer;
+  transition: border-color .22s, background .22s;
+}
+.brand:hover { border-color: var(--gold); background: var(--paper-solid); }
+.brand-mark {
+  width: 24px; height: 24px; border-radius: 50%;
+  border: 1.5px solid var(--emerald);
+  display: grid; place-items: center; position: relative;
+}
+.brand-mark::before {
+  content: ""; width: 14px; height: 1.5px; background: var(--emerald);
+  position: absolute; top: 10px;
+}
+.brand-mark::after {
+  content: ""; width: 7px; height: 7px; border-radius: 50%;
+  background: var(--gold); position: relative; top: 2px;
+}
+.brand-name {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-weight: 700; font-size: 18px; letter-spacing: 0.16em;
+  color: var(--ink); line-height: 1;
+}
+.brand-sub {
+  font-size: 11.5px; color: var(--ink-muted);
+  border-left: 1px solid var(--line); padding-left: 10px; white-space: nowrap;
+}
+.mast-actions { pointer-events: auto; display: flex; align-items: center; gap: 8px; }
+.pill-btn {
+  font-family: var(--sans); font-size: 12px; font-weight: 600;
+  color: var(--ink); background: rgba(255, 253, 249, 0.88);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--line); border-radius: 999px;
+  padding: 7px 14px; cursor: pointer; transition: all .22s ease; white-space: nowrap;
+}
+.pill-btn:hover { border-color: var(--emerald); color: var(--emerald); background: var(--paper-solid); }
+.pill-btn.active { background: var(--emerald); color: #FFFDF9; border-color: var(--emerald); }
+
+.caption {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + clamp(56px, 7.6vh, 78px));
+  left: max(4.5vw, 18px, env(safe-area-inset-left, 0px));
+  right: max(4.5vw, 18px, env(safe-area-inset-right, 0px));
+  max-width: 1140px; pointer-events: none; z-index: 15;
+}
+.cap-kicker {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: clamp(11.5px, 1.05vw, 13px); font-weight: 600; letter-spacing: 0.06em;
+  color: var(--gold); margin-bottom: 6px;
+  opacity: 0; transform: translateY(10px);
+  transition: opacity .45s ease, transform .55s cubic-bezier(.2,.8,.2,1);
+}
+.cap-kicker::before { content: ""; display: inline-block; width: 22px; height: 1.5px; background: var(--gold); }
+.caption h1 {
+  font-family: var(--serif); font-weight: 900;
+  font-size: clamp(21px, 3.05vw, 41px); line-height: 1.18; letter-spacing: -0.015em;
+  color: var(--ink);
+  opacity: 0; transform: translateY(16px); filter: blur(4px);
+  transition: opacity .48s .05s ease, transform .6s .05s cubic-bezier(.2,.8,.2,1), filter .48s .05s ease;
+}
+.caption p {
+  margin-top: 7px; font-size: clamp(12.5px, 1.15vw, 15px); line-height: 1.5;
+  color: var(--ink-soft); max-width: 860px;
+  opacity: 0; transform: translateY(10px);
+  transition: opacity .48s .11s ease, transform .56s .11s cubic-bezier(.2,.8,.2,1);
+}
+.caption.on .cap-kicker, .caption.on h1, .caption.on p { opacity: 1; transform: none; filter: none; }
+
+/* Interactive Lab Overlay (Scene 8) */
+.lab {
+  position: fixed;
+  left: max(4.5vw, 18px); right: max(4.5vw, 18px);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 66px);
+  z-index: 25;
+  display: grid; grid-template-columns: 350px 1fr; gap: 14px; align-items: end;
+  opacity: 0; pointer-events: none; transform: translateY(18px);
+  transition: opacity .4s ease, transform .45s cubic-bezier(.2,.8,.2,1);
+}
+.lab.open { opacity: 1; pointer-events: auto; transform: none; }
+.lab-panel {
+  background: var(--paper-card);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--line-strong); border-radius: 14px; padding: 14px 16px;
+  box-shadow: 0 12px 32px rgba(20, 35, 31, 0.08);
+}
+.lab-presets { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
+.preset-btn {
+  font-family: var(--sans); font-size: 11.5px; font-weight: 600;
+  padding: 5px 9px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--paper-solid); color: var(--ink-soft);
+  cursor: pointer; transition: all .2s;
+}
+.preset-btn:hover { border-color: var(--emerald); color: var(--emerald); }
+.preset-btn.on { background: var(--emerald); border-color: var(--emerald); color: #FFFDF9; }
+.preset-btn.trap.on { background: var(--crimson); border-color: var(--crimson); color: #FFFDF9; }
+
+.ctrl { margin-bottom: 8px; }
+.ctrl:last-child { margin-bottom: 0; }
+.ctrl-row { display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; margin-bottom: 3px; }
+.ctrl-row label { color: var(--ink-soft); font-weight: 500; }
+.ctrl-row span { font-family: var(--mono); font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+.ctrl input[type="range"] { width: 100%; accent-color: var(--emerald); cursor: pointer; height: 4px; }
+.shock-toggle {
+  display: flex; align-items: center; gap: 8px; margin-top: 8px; padding-top: 8px;
+  border-top: 1px solid var(--line); font-size: 11.5px; color: var(--ink-soft);
+  cursor: pointer; user-select: none;
+}
+.shock-toggle input { accent-color: var(--crimson); width: 14px; height: 14px; cursor: pointer; }
+
+.lab-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; align-self: end; }
+.kpi-card {
+  background: var(--paper-card);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--line); border-radius: 12px; padding: 11px 13px;
+  box-shadow: 0 8px 22px rgba(20, 35, 31, 0.05);
+}
+.kpi-card .k-lbl { font-size: 11px; color: var(--ink-muted); margin-bottom: 3px; }
+.kpi-card .k-val {
+  font-family: var(--mono); font-size: clamp(15px, 1.75vw, 23px);
+  font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; line-height: 1.15;
+}
+.kpi-card.accent .k-val { color: var(--emerald); }
+.kpi-card.gold .k-val { color: var(--gold); }
+.kpi-card.warn .k-val { color: var(--crimson); }
+.kpi-card .k-sub { font-size: 10.5px; color: var(--ink-soft); margin-top: 3px; }
+
+.bar {
+  position: fixed; left: 0; right: 0; bottom: 0;
+  padding: 8px max(4.5vw, 18px) calc(11px + env(safe-area-inset-bottom, 0px));
+  display: flex; align-items: center; gap: 14px;
+  background: linear-gradient(to top, rgba(246, 242, 234, 0.97) 60%, rgba(246, 242, 234, 0));
+  z-index: 30;
+}
+.pp {
+  width: 38px; height: 38px; border-radius: 50%;
+  border: 1.5px solid var(--ink); background: var(--paper-solid); color: var(--ink);
+  font-size: 12px; cursor: pointer; flex: none; display: grid; place-items: center;
+  transition: all .2s;
+}
+.pp:hover { background: var(--emerald); border-color: var(--emerald); color: #FFFDF9; }
+
+.chap { display: flex; flex: 1; gap: 6px; }
+.chap button {
+  flex: 1; position: relative; background: none; border: 0; text-align: left;
+  padding: 12px 2px 3px; font-family: var(--sans); font-size: 12px; font-weight: 600;
+  color: var(--ink-muted); cursor: pointer; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis; transition: color .2s;
+}
+.chap button::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 4px;
+  height: 2.5px; border-radius: 2px; background: rgba(20, 35, 31, 0.12);
+}
+.chap button i {
+  position: absolute; left: 0; top: 4px; height: 2.5px; width: 0;
+  border-radius: 2px; background: var(--emerald);
+}
+.chap button.on { color: var(--ink); }
+.chap button.on i { background: var(--gold); }
+.chap button:hover { color: var(--ink); }
+
+.kbd-hint { font-family: var(--mono), var(--sans); font-size: 11px; color: var(--ink-muted); flex: none; white-space: nowrap; }
+button:focus-visible { outline: 2px solid var(--emerald); outline-offset: 2px; }
+
+@media (max-width: 960px) {
+  .lab { grid-template-columns: 1fr; gap: 8px; bottom: calc(env(safe-area-inset-bottom, 0px) + 56px); }
+  .lab-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+  .brand-sub, .kbd-hint { display: none; }
+}
+@media (max-width: 680px) {
+  .chap button { font-size: 0; padding-top: 11px; }
+  .chap button.on { font-size: 11px; flex: 3.0; }
+  .lab-panel { padding: 10px 12px; }
+  .kpi-card { padding: 8px 10px; }
+  .caption p { font-size: 12px; }
+}
+</style>
+</head>
+<body>
+
+<canvas id="stage" aria-label="Ballast 交互式投资与复利动画：从攒工资与复利对比、大跌为何伤本金，到11年真实市场检验与亲手复利试算"></canvas>
+
+<header class="mast">
+  <button class="brand" id="brandBtn" type="button" title="回到第一章">
+    <span class="brand-mark" aria-hidden="true"></span>
+    <span class="brand-name">BALLAST</span>
+    <span class="brand-sub" id="brandSub">压舱石 · 个人稳健复利投资系统</span>
+  </button>
+  <div class="mast-actions">
+    <button class="pill-btn" id="labJumpBtn" type="button">亲手算一算</button>
+    <button class="pill-btn" id="langBtn" type="button">EN</button>
+  </div>
+</header>
+
+<section class="caption" id="cap">
+  <div class="cap-kicker" id="capK"></div>
+  <h1 id="capH"></h1>
+  <p id="capP"></p>
+</section>
+
+<section class="lab" id="lab" aria-label="复利与抗跌试算台">
+  <div class="lab-panel">
+    <div class="lab-presets" id="presetBar">
+      <button class="preset-btn" data-mode="bank" type="button">存银行 2%</button>
+      <button class="preset-btn" data-mode="five" type="button">只买好公司 8.6%</button>
+      <button class="preset-btn" data-mode="core" type="button">股债金稳配 9.5%</button>
+      <button class="preset-btn on" data-mode="erp" type="button">稳配+低买高卖 10.2%</button>
+      <button class="preset-btn trap" data-mode="wild" type="button">追涨杀跌</button>
+    </div>
+    <div class="ctrl">
+      <div class="ctrl-row"><label id="lblInit" for="sInit">手头启动资金</label><span id="vInit">¥50 万</span></div>
+      <input id="sInit" type="range" min="0" max="500" step="10" value="50">
+    </div>
+    <div class="ctrl">
+      <div class="ctrl-row"><label id="lblDca" for="sDca">每月从工资攒下</label><span id="vDca">¥1.2 万/月</span></div>
+      <input id="sDca" type="range" min="0" max="5" step="0.2" value="1.2">
+    </div>
+    <div class="ctrl">
+      <div class="ctrl-row"><label id="lblYrs" for="sYrs">坚持年限</label><span id="vYrs">25 年</span></div>
+      <input id="sYrs" type="range" min="5" max="40" step="1" value="25">
+    </div>
+    <label class="shock-toggle">
+      <input id="chkShock" type="checkbox" checked>
+      <span id="lblShock">对比：第 5 年遇大熊市（稳控 −10% vs 狠跌 −45%）</span>
+    </label>
+  </div>
+  <div class="lab-kpis">
+    <div class="kpi-card accent">
+      <div class="k-lbl" id="kLblFinal">到期总资产</div>
+      <div class="k-val" id="kFinal">—</div>
+      <div class="k-sub" id="kFinalSub">—</div>
+    </div>
+    <div class="kpi-card">
+      <div class="k-lbl" id="kLblPrinc">只靠攒工资一共存下</div>
+      <div class="k-val" id="kPrinc">—</div>
+      <div class="k-sub" id="kPrincSub">—</div>
+    </div>
+    <div class="kpi-card gold">
+      <div class="k-lbl" id="kLblComp">复利多赚出来的钱</div>
+      <div class="k-val" id="kComp">—</div>
+      <div class="k-sub" id="kCompSub">—</div>
+    </div>
+    <div class="kpi-card warn">
+      <div class="k-lbl" id="kLblDiff">少亏一次大跌多留住的钱</div>
+      <div class="k-val" id="kDiff">—</div>
+      <div class="k-sub" id="kDiffSub">—</div>
+    </div>
+  </div>
+</section>
+
+<nav class="bar" aria-label="章节控制">
+  <button class="pp" id="ppBtn" type="button" aria-label="暂停">❚❚</button>
+  <div class="chap" id="chapBar"></div>
+  <div class="kbd-hint" id="kbdHint">空格暂停 · 左右切章</div>
+</nav>
+
+<script>
+(() => {
+const REAL = {"dates":["2015-07","2015-07","2015-08","2015-09","2015-10","2015-11","2015-12","2016-01","2016-02","2016-03","2016-04","2016-05","2016-06","2016-07","2016-08","2016-09","2016-10","2016-11","2016-12","2017-01","2017-02","2017-03","2017-04","2017-05","2017-06","2017-07","2017-08","2017-09","2017-10","2017-11","2017-12","2018-01","2018-02","2018-03","2018-04","2018-05","2018-06","2018-07","2018-08","2018-09","2018-10","2018-11","2018-12","2019-01","2019-02","2019-03","2019-04","2019-05","2019-06","2019-07","2019-08","2019-09","2019-10","2019-11","2019-12","2020-01","2020-02","2020-03","2020-04","2020-05","2020-06","2020-07","2020-08","2020-09","2020-10","2020-11","2020-12","2021-01","2021-02","2021-03","2021-04","2021-05","2021-06","2021-07","2021-08","2021-09","2021-10","2021-11","2021-12","2022-01","2022-02","2022-03","2022-04","2022-05","2022-06","2022-07","2022-08","2022-09","2022-10","2022-11","2022-12","2023-01","2023-02","2023-03","2023-04","2023-05","2023-06","2023-07","2023-08","2023-09","2023-10","2023-11","2023-12","2024-01","2024-02","2024-03","2024-04","2024-05","2024-06","2024-07","2024-08","2024-09","2024-10","2024-11","2024-12","2025-01","2025-02","2025-03","2025-04","2025-05","2025-06","2025-07","2025-08","2025-09","2025-10","2025-11","2025-12","2026-01","2026-02","2026-03","2026-04","2026-05","2026-06","2026-07","2026-08","2026-09","2026-10","2026-11"],"hs300":[1.0,0.8974,0.7916,0.7531,0.831,0.8386,0.8773,0.6927,0.6766,0.7567,0.7422,0.7452,0.7416,0.7533,0.7825,0.7649,0.7844,0.8319,0.7783,0.7966,0.8118,0.8126,0.8088,0.8213,0.8622,0.8789,0.8987,0.9021,0.9421,0.9419,0.9478,1.0054,0.9461,0.9166,0.8833,0.894,0.8255,0.8271,0.784,0.8086,0.7415,0.746,0.7079,0.7528,0.8628,0.9105,0.9201,0.8535,0.8995,0.9018,0.8934,0.8969,0.9139,0.9002,0.9632,0.9414,0.9264,0.8667,0.92,0.9092,0.9791,1.1039,1.1324,1.0786,1.104,1.1663,1.2253,1.2584,1.2548,1.187,1.2047,1.2536,1.2283,1.1312,1.1299,1.1442,1.1542,1.1361,1.1616,1.0731,1.0773,0.9928,0.9443,0.962,1.0545,0.9805,0.959,0.8946,0.825,0.906,0.9103,0.9774,0.9568,0.9525,0.9473,0.8931,0.9035,0.9439,0.8853,0.8675,0.84,0.8221,0.8067,0.756,0.8267,0.8318,0.8475,0.8417,0.8139,0.8093,0.781,0.9447,0.9149,0.9209,0.9252,0.8975,0.9147,0.914,0.8866,0.9029,0.9255,0.9583,1.0573,1.0912,1.0911,1.0643,1.0886,1.1066,1.1076,1.0463,1.1303,1.1503,1.1708,1.0788,1.0875,1.0246,0.9371,0.9171],"core_band":[1.0,0.9926,1.0,0.9892,1.0153,1.0026,1.0139,1.0014,1.0239,1.058,1.0634,1.0683,1.0945,1.1432,1.1503,1.1472,1.1547,1.1707,1.1478,1.1559,1.1899,1.2019,1.2016,1.1974,1.2095,1.2215,1.2238,1.2254,1.2448,1.2505,1.2533,1.3021,1.2696,1.2487,1.2441,1.2755,1.2419,1.2742,1.2549,1.2751,1.2235,1.2104,1.1991,1.2395,1.2997,1.3359,1.3502,1.3325,1.3811,1.3956,1.4132,1.4078,1.4107,1.426,1.4719,1.4603,1.44,1.4047,1.4801,1.4862,1.5208,1.6329,1.7048,1.6377,1.6132,1.6258,1.6338,1.6187,1.628,1.6633,1.6872,1.7084,1.6885,1.6515,1.7131,1.7218,1.706,1.7175,1.7757,1.705,1.732,1.7395,1.6902,1.7097,1.7128,1.6926,1.7029,1.6459,1.6252,1.7092,1.6992,1.7552,1.7732,1.8116,1.821,1.8321,1.8551,1.9119,1.8925,1.8936,1.8714,1.8889,1.9208,1.9374,2.0123,2.0735,2.1071,2.1514,2.1452,2.1324,2.1145,2.3043,2.2943,2.346,2.3942,2.3892,2.3628,2.4234,2.4668,2.5116,2.5342,2.5883,2.6428,2.7208,2.8283,2.8563,2.8377,2.9739,2.9756,2.8632,2.9335,2.9367,2.7603,2.9071,2.9146,2.8909,2.8843,2.824],"erp_tilt":[1.0,0.9926,1.0,0.9892,1.0153,1.0026,1.0139,1.0014,1.0239,1.058,1.0634,1.0683,1.0945,1.1432,1.1503,1.1472,1.1547,1.1707,1.1478,1.1559,1.1899,1.2019,1.2016,1.1969,1.2089,1.2221,1.2244,1.2256,1.2409,1.2472,1.2501,1.2912,1.2672,1.2529,1.2475,1.2822,1.2398,1.2719,1.2497,1.2729,1.2138,1.1956,1.1813,1.2286,1.3036,1.3449,1.3652,1.346,1.3988,1.413,1.4269,1.4223,1.426,1.4434,1.4918,1.4773,1.4665,1.4294,1.5049,1.5104,1.5492,1.6711,1.7376,1.6816,1.6618,1.6726,1.6819,1.6692,1.6775,1.7087,1.7305,1.7528,1.7315,1.6979,1.7588,1.7736,1.7532,1.7616,1.8218,1.748,1.7749,1.7908,1.7334,1.7606,1.7635,1.7474,1.7609,1.6952,1.6692,1.7716,1.7623,1.8245,1.8452,1.8848,1.8954,1.9112,1.9402,2.0045,1.9793,1.9834,1.9536,1.9732,2.0087,2.0252,2.1181,2.1761,2.2168,2.2679,2.2521,2.2312,2.2043,2.4498,2.4344,2.4938,2.5483,2.5399,2.5112,2.5809,2.6218,2.6731,2.6951,2.7577,2.8163,2.9013,3.0081,3.0375,3.0223,3.18,3.1801,3.0645,3.1383,3.1479,2.9764,3.1099,3.1346,3.1029,3.0909,3.0213]};
+const $ = id => document.getElementById(id);
+const cv = $('stage');
+let ctx = cv.getContext('2d');
+const off = document.createElement('canvas');
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+let W = 0, H = 0, U = 1, DPR = 1;
+function resize() {
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  W = window.innerWidth; H = window.innerHeight;
+  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  U = Math.min(W, H) / 100;
+}
+window.addEventListener('resize', resize);
+resize();
+
+const C = {
+  paper: '#F6F2EA', card: '#FFFDF9', ink: '#14231F', soft: '#465953', muted: '#768882',
+  emerald: '#0E6E50', emeraldLight: '#1D8F6B', gold: '#B68228', goldLight: '#DFB256',
+  crimson: '#C23E2E', cobalt: '#255A8A',
+  line: 'rgba(20,35,31,0.12)', lineStrong: 'rgba(20,35,31,0.24)', grid: 'rgba(20,35,31,0.045)'
+};
+
+let lang = (navigator.language || 'zh').toLowerCase().startsWith('zh') ? 'zh' : 'en';
+const UI = {
+  zh: {
+    brandSub: '压舱石 · 个人稳健复利投资系统',
+    labJump: '亲手算一算', labBack: '返回动画', langBtn: 'EN',
+    kbd: '空格暂停 · 左右切章', pause: '暂停', play: '播放',
+    init: '手头启动资金', dca: '每月从工资攒下', yrs: '坚持年限',
+    shock: '对比：第 5 年遇大熊市（稳控 −10% vs 狠跌 −45%）',
+    kFinal: '到期总资产', kPrinc: '只靠攒工资一共存下', kComp: '复利多赚出来的钱', kDiff: '少亏一次大跌多留住的钱',
+    presets: { bank: '存银行 2%', five: '只买好公司 8.6%', core: '股债金稳配 9.5%', erp: '稳配+低买高卖 10.2%', wild: '追涨杀跌' },
+    chapters: ['工资vs复利', '为何怕大跌', '11年真相', '挑好公司', '股债金搭配', '六双眼睛', '盘后自动跑', '亲手算一算']
+  },
+  en: {
+    brandSub: 'Personal Compounding & Wealth System',
+    labJump: 'Try Calculator', labBack: 'Resume Film', langBtn: '中文',
+    kbd: 'Space Pause · ←→ Chapter', pause: 'Pause', play: 'Play',
+    init: 'Starting Capital', dca: 'Monthly Salary Saved', yrs: 'Years',
+    shock: 'Compare Year-5 bear market (−10% steady vs −45% crash)',
+    kFinal: 'Ending Wealth', kPrinc: 'Salary Saved Alone', kComp: 'Extra Earned by Compounding', kDiff: 'Saved by Avoiding Deep Crash',
+    presets: { bank: 'Bank 2%', five: 'Good Firms 8.6%', core: 'Balanced 9.5%', erp: 'Balanced+Value 10.2%', wild: 'Chasing Swings' },
+    chapters: ['Salary vs Comp', 'Why Crashes Hurt', '11Y Reality', 'Good Companies', 'Multi-Asset', 'Six Guards', 'Daily Autopilot', 'Calculator']
+  }
+};
+
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const lerp = (a, b, t) => a + (b - a) * t;
+const seg = (p, a, b) => clamp((p - a) / (b - a));
+const easeOut = t => 1 - Math.pow(1 - clamp(t), 3);
+const easeInOut = t => { t = clamp(t); return t < 0.5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2; };
+
+function font(size, weight = 600, family = 'sans') {
+  const f = family === 'serif' ? '"Noto Serif SC","Cormorant Garamond",Georgia,serif'
+          : family === 'mono'  ? '"JetBrains Mono",ui-monospace,monospace'
+          : '"Noto Sans SC",system-ui,sans-serif';
+  return `${weight} ${Math.round(size)}px ${f}`;
+}
+function txt(s, x, y, opts = {}) {
+  ctx.save();
+  ctx.font = font(opts.s || 13, opts.w || 600, opts.f || 'sans');
+  ctx.fillStyle = opts.c || C.ink;
+  ctx.textAlign = opts.a || 'center';
+  ctx.textBaseline = opts.bl || 'middle';
+  ctx.globalAlpha = opts.al ?? 1;
+  ctx.fillText(s, x, y);
+  ctx.restore();
+}
+function rrect(x, y, w, h, r) {
+  r = Math.min(r, Math.max(0, w / 2), Math.max(0, h / 2));
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+function fmtWan(v) {
+  if (lang === 'en') {
+    if (v >= 1000) return `¥${(v/100).toFixed(2)}M`;
+    return `¥${Math.round(v*10)}k`;
+  }
+  if (v >= 10000) return `¥${(v/10000).toFixed(2)} 亿`;
+  return `¥${Math.round(v).toLocaleString('en-US')} 万`;
+}
+
+const mouse = { x: -1, y: -1, inside: false };
+cv.addEventListener('pointermove', e => {
+  const r = cv.getBoundingClientRect();
+  mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top; mouse.inside = true;
+});
+cv.addEventListener('pointerleave', () => { mouse.inside = false; });
+
+function drawBackdrop(t, sceneIdx) {
+  ctx.fillStyle = C.paper;
+  ctx.fillRect(0, 0, W, H);
+
+  const rg = ctx.createRadialGradient(W * 0.78, H * 0.16, 10, W * 0.78, H * 0.16, Math.max(W, H) * 0.85);
+  rg.addColorStop(0, 'rgba(255, 252, 244, 0.90)');
+  rg.addColorStop(0.55, 'rgba(246, 242, 234, 0)');
+  rg.addColorStop(1, 'rgba(218, 209, 192, 0.34)');
+  ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
+
+  const step = Math.max(38, Math.round(U * 5.2));
+  const ox = (t * 2.8 + sceneIdx * 18) % step;
+  ctx.strokeStyle = C.grid; ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (let x = -ox; x < W; x += step) { ctx.moveTo(x + 0.5, 0); ctx.lineTo(x + 0.5, H); }
+  for (let y = 0; y < H; y += step) { ctx.moveTo(0, y + 0.5); ctx.lineTo(W, y + 0.5); }
+  ctx.stroke();
+
+  ctx.save();
+  const cx = W * 0.87, cy = H * 0.56, R = Math.min(W, H) * 0.42;
+  ctx.strokeStyle = 'rgba(182, 130, 40, 0.08)'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+  ctx.beginPath(); ctx.arc(cx, cy, R * 0.78, 0, Math.PI * 2); ctx.stroke();
+  const rot = t * 0.032;
+  for (let k = 0; k < 36; k++) {
+    const a = rot + (k / 36) * Math.PI * 2;
+    const len = k % 3 === 0 ? 9 : 4;
+    ctx.beginPath();
+    ctx.moveTo(cx + (R - len) * Math.cos(a), cy + (R - len) * Math.sin(a));
+    ctx.lineTo(cx + R * Math.cos(a), cy + R * Math.sin(a));
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function chartBox(isLab = false) {
+  const capEl = $('cap');
+  const capBottom = capEl ? capEl.getBoundingClientRect().bottom : 175;
+  const padL = Math.max(W * 0.06, 52);
+  const padR = Math.max(W * 0.055, 22);
+  const top = Math.max(capBottom + (W < 680 ? 16 : 24), 178);
+  let bot = H - Math.max(H * 0.125, 86);
+  if (isLab) {
+    const labEl = $('lab');
+    const labTop = labEl && labEl.classList.contains('open') ? labEl.getBoundingClientRect().top : (H - (W < 960 ? 370 : 250));
+    bot = Math.min(bot, labTop - 22);
+  }
+  return { x: padL, y: top, w: Math.max(220, W - padL - padR), h: Math.max(120, bot - top) };
+}
+
+// =========================================================================
+// 8 PLAIN-SPOKEN, DATA-GROUNDED CHAPTERS
+// =========================================================================
+const SCENES = [
+  // 01: SALARY SAVING VS COMPOUNDING (The exact contrast user asked for!)
+  {
+    dur: 9.2,
+    kicker: { zh: '01 · 攒工资 vs 让钱生钱', en: '01 · SAVING SALARY VS COMPOUNDING' },
+    cap: { zh: '只靠攒工资是直线爬坡，复利在第 12 年后替你打工', en: 'Salary saves in a straight line. Compounding bends the curve.' },
+    sub: { zh: '假设每年从工资里攒下 15 万：存 30 年手里只有 450 万；同样的钱交给 10% 复利，30 年滚到 2,590 万——第 12 年起，钱一年赚的钱就超过你一整年攒下的工资。',
+           en: 'Save ¥150k/yr from salary: ¥4.5M in 30 years. Invest the same money at 10%: ¥25.9M—by Year 12, annual investment gains overtake your yearly savings.' },
+    draw(p, t) {
+      const B = chartBox();
+      const savePerYr = 15; // 15万/年
+      const rComp = 0.10, rBank = 0.02;
+      const horizon = lerp(10, 30, easeInOut(seg(p, 0.12, 0.78)));
+      const drawProg = easeOut(seg(p, 0.02, 0.88));
+      const curYr = drawProg * horizon;
+
+      // Exact continuous annuity formulas (annual saving = 15万/年)
+      const valSalary = yr => savePerYr * yr;
+      const valBank   = yr => yr <= 0 ? 0 : savePerYr * ((Math.pow(1 + rBank, yr) - 1) / rBank) * (1 + rBank * 0.5);
+      const valComp   = yr => yr <= 0 ? 0 : savePerYr * ((Math.pow(1 + rComp, yr) - 1) / rComp) * (1 + rComp * 0.5);
+      const annualGain = yr => valComp(yr) * rComp; // 该年纯靠钱赚出的年收益
+
+      const maxVal = Math.max(320, valComp(horizon) * 1.15);
+      const xOf = yr => B.x + (yr / horizon) * B.w;
+      const yOf = val => B.y + B.h - (val / maxVal) * B.h;
+
+      // Clean gridlines
+      ctx.strokeStyle = C.line; ctx.lineWidth = 1;
+      const ticks = maxVal > 2000 ? [500, 1000, 1500, 2000, 2500] : maxVal > 900 ? [200, 500, 1000] : [100, 200, 300];
+      ticks.forEach(v => {
+        if (v > maxVal * 0.96) return;
+        const y = yOf(v);
+        ctx.beginPath(); ctx.moveTo(B.x, y); ctx.lineTo(B.x + B.w, y); ctx.stroke();
+        txt(lang === 'zh' ? `${v}万` : `${v}0k`, B.x - 8, y, { a: 'right', s: 10.5, f: 'mono', c: C.muted });
+      });
+      const xStep = horizon > 18 ? 5 : 2;
+      for (let yr = 0; yr <= Math.floor(horizon); yr += xStep) {
+        const x = xOf(yr);
+        ctx.beginPath(); ctx.moveTo(x, B.y + B.h); ctx.lineTo(x, B.y + B.h + 5); ctx.stroke();
+        txt(lang === 'zh' ? `${yr}年` : `Y${yr}`, x, B.y + B.h + 15, { s: 10.5, f: 'mono', c: C.muted });
+      }
+
+      const steps = 120;
+      const ptsComp = [], ptsBank = [], ptsSal = [];
+      for (let i = 0; i <= steps; i++) {
+        const yr = (i / steps) * curYr;
+        ptsComp.push([xOf(yr), yOf(valComp(yr))]);
+        ptsBank.push([xOf(yr), yOf(valBank(yr))]);
+        ptsSal.push([xOf(yr), yOf(valSalary(yr))]);
+      }
+
+      if (ptsComp.length > 1) {
+        // Salary saved alone triangle (cool slate shading)
+        ctx.beginPath();
+        ctx.moveTo(B.x, yOf(0));
+        ptsSal.forEach(([x, y]) => ctx.lineTo(x, y));
+        ctx.lineTo(xOf(curYr), yOf(0));
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(20, 35, 31, 0.065)';
+        ctx.fill();
+
+        // Burnished gold ribbon: EXTRA wealth created purely by compounding above saved salary!
+        ctx.beginPath();
+        ptsComp.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+        for (let i = ptsSal.length - 1; i >= 0; i--) ctx.lineTo(ptsSal[i][0], ptsSal[i][1]);
+        ctx.closePath();
+        const gg = ctx.createLinearGradient(0, B.y, 0, B.y + B.h);
+        gg.addColorStop(0, 'rgba(182, 130, 40, 0.36)');
+        gg.addColorStop(1, 'rgba(182, 130, 40, 0.05)');
+        ctx.fillStyle = gg; ctx.fill();
+      }
+
+      // Stroke 2% Bank Deposit (dashed muted)
+      ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = C.muted; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ptsBank.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke(); ctx.restore();
+
+      // Stroke Salary Saving Alone (solid ink-slate straight line)
+      ctx.strokeStyle = C.soft; ctx.lineWidth = 2.1;
+      ctx.beginPath(); ptsSal.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke();
+
+      // Stroke 10% Compounding (bold emerald ink)
+      ctx.strokeStyle = C.emerald; ctx.lineWidth = 3.4; ctx.lineCap = 'round';
+      ctx.beginPath(); ptsComp.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke();
+
+      // Crossover Milestone Pin at Year 11.5 (~Year 12): Annual investment gain > ¥15万 annual salary saved!
+      const crossYr = 12;
+      if (curYr >= crossYr && horizon >= crossYr + 1) {
+        const cx = xOf(crossYr), cy = yOf(valComp(crossYr));
+        ctx.save();
+        ctx.setLineDash([3, 3]); ctx.strokeStyle = 'rgba(182, 130, 40, 0.65)'; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx, B.y + B.h); ctx.stroke();
+        ctx.restore();
+        ctx.fillStyle = C.gold; ctx.strokeStyle = C.card; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(cx, cy, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        const tagStr = lang === 'zh' ? '第12年：钱赚的钱 ＞ 一年攒的工资' : 'Yr 12: Gains > Yearly Savings';
+        ctx.font = font(10.5, 700, 'sans');
+        const tagW = Math.min(B.w - 12, ctx.measureText(tagStr).width + 24), tagH = 26;
+        const tx = clamp(cx - tagW / 2, B.x + 6, B.x + B.w - tagW - 6);
+        const ty = Math.max(B.y + 114, cy - 38);
+        rrect(tx, ty, tagW, tagH, 13);
+        ctx.fillStyle = C.gold; ctx.fill();
+        txt(tagStr, tx + tagW / 2, ty + tagH / 2, { s: 10.5, w: 700, c: '#FFFDF9' });
+      }
+
+      // Endpoint direct labels
+      const lastC = ptsComp[ptsComp.length - 1];
+      const lastS = ptsSal[ptsSal.length - 1];
+      const lastB = ptsBank[ptsBank.length - 1];
+      const vc = valComp(curYr), vs = valSalary(curYr), vb = valBank(curYr);
+      if (lastC) {
+        ctx.fillStyle = C.card; ctx.strokeStyle = C.emerald; ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.arc(lastC[0], lastC[1], 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+        const alignR = lastC[0] > B.x + B.w - 155;
+        const lx = alignR ? lastC[0] - 10 : lastC[0] + 10;
+        const al = alignR ? 'right' : 'left';
+        if (W >= 600) {
+          txt((lang === 'zh' ? '10% 复利 ' : '10% Comp. ') + fmtWan(vc), lx, Math.max(B.y + 14, lastC[1] - 14), { a: al, s: 12.5, w: 700, c: C.emerald, f: 'mono' });
+        }
+        if (curYr > 4) {
+          txt((lang === 'zh' ? '存银行 2% ' : 'Bank 2% ') + fmtWan(vb), alignR ? lastB[0] - 10 : lastB[0] + 10, lastB[1] - 10, { a: al, s: 10.5, c: C.muted, f: 'mono' });
+          txt((lang === 'zh' ? '只攒工资 ' : 'Salary only ') + fmtWan(vs), alignR ? lastS[0] - 10 : lastS[0] + 10, Math.min(B.y + B.h - 10, lastS[1] + 12), { a: al, s: 11, w: 600, c: C.soft, f: 'mono' });
+        }
+      }
+
+      // Live comparison scoreboard (top-left of chart): Salary vs Compounding side-by-side!
+      const cardW = Math.min(358, B.w - 12), cardH = 104;
+      const cx = B.x + 10, cy = B.y + 4;
+      rrect(cx, cy, cardW, cardH, 11);
+      ctx.fillStyle = 'rgba(255,253,249,0.93)'; ctx.fill();
+      ctx.strokeStyle = C.line; ctx.lineWidth = 1; ctx.stroke();
+
+      const gainYr = annualGain(curYr);
+      const ratio = vs > 0 ? vc / vs : 1;
+      txt(lang === 'zh'
+        ? `第 ${curYr.toFixed(0)} 年 · 每年从工资攒 15 万`
+        : `Year ${curYr.toFixed(0)} · Saving ¥150k/yr from salary`,
+        cx + 14, cy + 18, { a: 'left', s: 11, c: C.muted });
+
+      // Left column: Salary saved
+      txt(lang === 'zh' ? '只攒工资' : 'Salary Only', cx + 14, cy + 38, { a: 'left', s: 10.5, c: C.soft });
+      txt(fmtWan(vs), cx + 14, cy + 60, { a: 'left', s: 19, w: 700, c: C.soft, f: 'mono' });
+
+      // Right column: Compounded
+      const rx = cx + cardW * 0.45;
+      ctx.strokeStyle = C.line; ctx.beginPath(); ctx.moveTo(rx - 12, cy + 32); ctx.lineTo(rx - 12, cy + 72); ctx.stroke();
+      txt(lang === 'zh' ? `交给复利（是攒工资的 ${ratio.toFixed(1)} 倍）` : `Compounded (${ratio.toFixed(1)}x salary)`, rx, cy + 38, { a: 'left', s: 10.5, c: C.emerald, w: 600 });
+      txt(fmtWan(vc), rx, cy + 60, { a: 'left', s: 22, w: 900, c: C.emerald, f: 'serif' });
+
+      // Bottom bar inside card: Annual passive income vs 15万/年 saved salary!
+      const overtook = gainYr >= savePerYr;
+      txt(lang === 'zh'
+        ? `今年钱自己生出：${fmtWan(gainYr)} / 年` + (overtook ? `（已超工资年储蓄 ${(gainYr/savePerYr).toFixed(1)} 倍）` : `（对比每年攒工资 15 万）`)
+        : `Annual investment gain now: ${fmtWan(gainYr)}/yr`,
+        cx + 14, cy + 88, { a: 'left', s: 11, w: 600, c: overtook ? C.gold : C.soft });
+    }
+  },
+
+  // 02: WHY BIG CRASHES KILL COMPOUNDING (Plain language!)
+  {
+    dur: 8.6,
+    kicker: { zh: '02 · 复利最怕什么', en: '02 · WHAT DESTROYS COMPOUNDING' },
+    cap: { zh: '跌去一半，要涨回一倍才刚好不亏', en: 'Lose half, and you need +100% just to get back to even.' },
+    sub: { zh: '先涨 50% 再跌 50%，听起来扯平，其实本金已经亏掉四分之一。大起大落最伤元气，先稳住少亏，复利才能真正滚起来。',
+           en: 'Up 50% then down 50% sounds even—yet you lost 25%. Avoiding deep drops matters far more than chasing hot streaks.' },
+    draw(p, t) {
+      const B = chartBox();
+      const twoCol = W >= 780;
+      const leftW = twoCol ? B.w * 0.44 - 16 : B.w;
+      const drops = [{ d: -10, r: 11.1 }, { d: -20, r: 25.0 }, { d: -30, r: 42.9 }, { d: -50, r: 100.0 }, { d: -70, r: 233.3 }];
+
+      const barAreaY = B.y + 28, barAreaH = (twoCol ? B.h : B.h * 0.56) - 34;
+      txt(lang === 'zh' ? '跌掉多少  →  要涨多少才能回本' : 'Loss  →  Gain Needed to Break Even', B.x + leftW / 2, B.y + 8, { s: 12, c: C.soft });
+
+      const rowH = barAreaH / drops.length;
+      const midX = B.x + leftW * 0.34;
+      drops.forEach((it, idx) => {
+        const k = easeOut(seg(p, 0.05 + idx * 0.08, 0.32 + idx * 0.08));
+        const y = barAreaY + idx * rowH + rowH * 0.5;
+        const bh = Math.min(20, rowH * 0.54);
+
+        const dw = (Math.abs(it.d) / 100) * (leftW * 0.25) * k;
+        rrect(midX - dw - 6, y - bh / 2, dw, bh, 4);
+        ctx.fillStyle = idx >= 3 ? 'rgba(194,62,46,0.86)' : 'rgba(194,62,46,0.44)';
+        ctx.fill();
+        if (k > 0.2) txt(`${it.d}%`, midX - dw - 11, y, { a: 'right', s: 11, f: 'mono', c: C.crimson, w: 700, al: k });
+
+        const rw = (it.r / 250) * (leftW * 0.52) * k;
+        rrect(midX + 6, y - bh / 2, rw, bh, 4);
+        ctx.fillStyle = idx >= 3 ? C.crimson : C.gold;
+        ctx.fill();
+        if (k > 0.2) txt(`+${it.r.toFixed(0)}%`, midX + 11 + rw, y, { a: 'left', s: 11.5, f: 'mono', c: idx >= 3 ? C.crimson : C.ink, w: 700, al: k });
+      });
+      ctx.strokeStyle = C.line;
+      ctx.beginPath(); ctx.moveTo(midX, barAreaY); ctx.lineTo(midX, barAreaY + barAreaH); ctx.stroke();
+
+      const rx = twoCol ? B.x + leftW + 32 : B.x;
+      const rw = twoCol ? B.w - leftW - 32 : B.w;
+      const ry = twoCol ? B.y : barAreaY + barAreaH + 22;
+      const rh = twoCol ? B.h : Math.max(100, B.y + B.h - ry);
+      const py0 = ry + 26, ph = rh - 34;
+
+      txt(lang === 'zh' ? '同样 8 年：大起大落（涨50%跌50%）vs 稳稳每年涨 9.5%' : '8 Years: Wild +50%/−50% Swings vs Steady +9.5%',
+          rx + rw / 2, ry + 8, { s: 11.5, c: C.soft });
+
+      const N = 8, wild = [1.0], steady = [1.0];
+      for (let i = 1; i <= N; i++) {
+        wild.push(wild[i - 1] * (i % 2 ? 1.5 : 0.5));
+        steady.push(steady[i - 1] * 1.095);
+      }
+      const prog = easeInOut(seg(p, 0.14, 0.88)) * N;
+      const maxY = 2.25;
+      const xOf = step => rx + 34 + (step / N) * (rw - 76);
+      const yOf = v => py0 + ph - (v / maxY) * (ph - 10);
+
+      ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = C.line;
+      ctx.beginPath(); ctx.moveTo(rx + 30, yOf(1.0)); ctx.lineTo(rx + rw - 30, yOf(1.0)); ctx.stroke(); ctx.restore();
+      txt(lang === 'zh' ? '本金' : '1.0x', rx + 24, yOf(1.0), { a: 'right', s: 10.5, c: C.muted });
+
+      function drawPath(arr, color, width) {
+        const full = Math.floor(prog), frac = prog - full;
+        ctx.strokeStyle = color; ctx.lineWidth = width; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        ctx.beginPath();
+        for (let i = 0; i <= Math.min(full, N); i++) i ? ctx.lineTo(xOf(i), yOf(arr[i])) : ctx.moveTo(xOf(i), yOf(arr[i]));
+        let ex = xOf(Math.min(full, N)), ey = yOf(arr[Math.min(full, N)]), ev = arr[Math.min(full, N)];
+        if (full < N) {
+          ev = lerp(arr[full], arr[full + 1], frac);
+          ex = xOf(full + frac); ey = yOf(ev); ctx.lineTo(ex, ey);
+        }
+        ctx.stroke();
+        for (let i = 0; i <= Math.min(full, N); i++) {
+          ctx.fillStyle = C.paper; ctx.strokeStyle = color; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(xOf(i), yOf(arr[i]), 3.3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        }
+        return { ex, ey, ev };
+      }
+
+      const wEnd = drawPath(wild, C.crimson, 2.4);
+      const sEnd = drawPath(steady, C.emerald, 3.0);
+      txt(lang === 'zh' ? `${(sEnd.ev*100).toFixed(0)}万` : `${sEnd.ev.toFixed(2)}x`, sEnd.ex + 8, sEnd.ey - 4, { a: 'left', s: 12.5, w: 700, f: 'mono', c: C.emerald });
+      txt(lang === 'zh' ? `${(wEnd.ev*100).toFixed(0)}万` : `${wEnd.ev.toFixed(2)}x`, wEnd.ex + 8, wEnd.ey + 6, { a: 'left', s: 12.5, w: 700, f: 'mono', c: C.crimson });
+
+      if (p > 0.55 && twoCol) {
+        const al = easeOut(seg(p, 0.55, 0.78));
+        rrect(rx + 30, py0 + ph - 38, rw - 50, 32, 8);
+        ctx.fillStyle = `rgba(194, 62, 46, ${0.085 * al})`; ctx.fill();
+        txt(lang === 'zh'
+          ? '看着涨跌扯平，4 轮折腾下来 100 万只剩 32 万；稳稳赚的却滚到 207 万'
+          : '4 wild swings shrink ¥1M to ¥320k; steady gains grow it to ¥2.07M',
+          rx + 30 + (rw - 50) / 2, py0 + ph - 22, { s: 11.5, c: C.crimson, w: 600, al });
+      }
+    }
+  },
+
+  // 03: 11-YEAR REAL A-SHARE REALITY
+  {
+    dur: 8.8,
+    kicker: { zh: '03 · 过去 11 年真实市场检验（2015–2026）', en: '03 · ELEVEN YEARS OF REAL MARKET DATA' },
+    cap: { zh: '为什么多数人炒股赚不到钱？大盘原地踏步，追短线更亏', en: 'Why most investors struggle: flat index, costly chasing.' },
+    sub: { zh: '算上真实手续费、次日买进、把退市公司全部算在内：沪深 300 走了 11 年还在原地，中途最深跌掉 45.6%；靠追涨杀跌反而越炒越少。',
+           en: 'Counting real fees and all 256 delisted companies: CSI 300 went nowhere over 11 years with a −45.6% drop; chasing short-term moves lost even more.' },
+    draw(p, t) {
+      const B = chartBox();
+      const hs = REAL.hs300, dates = REAL.dates, n = hs.length;
+      const prog = easeOut(seg(p, 0.04, 0.80)) * (n - 1);
+      const hiIdx = Math.floor(prog);
+      const minV = 0.54, maxV = 1.62;
+      const xOf = i => B.x + (i / (n - 1)) * B.w;
+      const yOf = v => B.y + B.h - ((v - minV) / (maxV - minV)) * B.h;
+
+      [0.6, 0.8, 1.0, 1.2, 1.4].forEach(v => {
+        const y = yOf(v);
+        ctx.strokeStyle = v === 1.0 ? C.lineStrong : C.line; ctx.lineWidth = v === 1.0 ? 1.2 : 1;
+        ctx.beginPath(); ctx.moveTo(B.x, y); ctx.lineTo(B.x + B.w, y); ctx.stroke();
+        txt(lang === 'zh' ? `${(v*100).toFixed(0)}万` : `${v.toFixed(1)}x`, B.x - 8, y, { a: 'right', s: 10.5, f: 'mono', c: v === 1.0 ? C.ink : C.muted });
+      });
+      for (let i = 0; i < n; i++) {
+        if (dates[i].endsWith('-01') && (+dates[i].slice(0, 4)) % 2 === 0) {
+          txt(dates[i].slice(0, 4), xOf(i), B.y + B.h + 14, { s: 10.5, f: 'mono', c: C.muted });
+        }
+      }
+
+      ctx.fillStyle = 'rgba(194, 62, 46, 0.08)';
+      ctx.beginPath(); ctx.moveTo(xOf(0), yOf(1.0));
+      for (let i = 0; i <= hiIdx; i++) ctx.lineTo(xOf(i), yOf(Math.min(1.0, hs[i])));
+      ctx.lineTo(xOf(hiIdx), yOf(1.0)); ctx.closePath(); ctx.fill();
+
+      ctx.strokeStyle = C.soft; ctx.lineWidth = 2.4; ctx.lineJoin = 'round';
+      ctx.beginPath();
+      for (let i = 0; i <= hiIdx; i++) i ? ctx.lineTo(xOf(i), yOf(hs[i])) : ctx.moveTo(xOf(i), yOf(hs[i]));
+      ctx.stroke();
+
+      if (prog > 103) {
+        const al = easeOut(seg(p, 0.56, 0.78));
+        const pkI = 67, btI = 103;
+        ctx.save(); ctx.globalAlpha = al; ctx.strokeStyle = C.crimson; ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        for (let i = pkI; i <= Math.min(btI, hiIdx); i++) i === pkI ? ctx.moveTo(xOf(i), yOf(hs[i])) : ctx.lineTo(xOf(i), yOf(hs[i]));
+        ctx.stroke();
+        txt(lang === 'zh' ? '2021→2024 从高点跌掉 −45.6%' : '2021→2024 Deep Drop −45.6%',
+            (xOf(pkI) + xOf(btI)) / 2, Math.min(B.y + B.h - 14, yOf(hs[btI]) + 20), { s: 12, w: 700, c: C.crimson });
+        ctx.restore();
+      }
+
+      const al2 = easeOut(seg(p, 0.42, 0.70));
+      if (al2 > 0.01) {
+        const cw = Math.min(325, B.w * 0.58), ch = 108;
+        const cx = B.x + B.w - cw - 6, cy = B.y + 6;
+        ctx.save(); ctx.globalAlpha = al2;
+        rrect(cx, cy, cw, ch, 10);
+        ctx.fillStyle = 'rgba(255,253,249,0.94)'; ctx.fill();
+        ctx.strokeStyle = 'rgba(194,62,46,0.34)'; ctx.stroke();
+        txt(lang === 'zh' ? '100 万放进 A 股 11 年真实实测' : '11-Year Real A-Share Test (¥1M Start)', cx + 13, cy + 19, { a: 'left', s: 11, c: C.muted });
+        txt(lang === 'zh' ? '大盘指数（沪深 300）：平均每年 −0.8%，最深跌 46%' : 'Market Index (CSI 300): −0.8%/yr, worst −46%', cx + 13, cy + 44, { a: 'left', s: 11.5, c: C.ink, w: 600 });
+        txt(lang === 'zh' ? '看走势短线轮换：平均每年 −0.6%，最深跌 40%' : 'Short-term price rotation: −0.6%/yr', cx + 13, cy + 66, { a: 'left', s: 11.5, c: C.crimson, w: 600 });
+        txt(lang === 'zh' ? '追热点突破买法：平均每年 −2.3%，越频繁越亏' : 'Chasing breakouts: −2.3%/yr', cx + 13, cy + 88, { a: 'left', s: 11.5, c: C.crimson, w: 600 });
+        ctx.restore();
+      }
+
+      if (mouse.inside && mouse.x >= B.x && mouse.x <= B.x + B.w && mouse.y >= B.y && mouse.y <= B.y + B.h) {
+        const hi = clamp(Math.round(((mouse.x - B.x) / B.w) * (n - 1)), 0, hiIdx);
+        const hx = xOf(hi), hy = yOf(hs[hi]);
+        ctx.save(); ctx.strokeStyle = 'rgba(20,35,31,0.3)'; ctx.setLineDash([2, 3]);
+        ctx.beginPath(); ctx.moveTo(hx, B.y); ctx.lineTo(hx, B.y + B.h); ctx.stroke(); ctx.restore();
+        ctx.fillStyle = C.card; ctx.strokeStyle = C.crimson; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.arc(hx, hy, 4.6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        const tw = 160, th = 46;
+        const tx = hx + 12 + tw > B.x + B.w ? hx - tw - 12 : hx + 12;
+        const ty = clamp(hy - 24, B.y + 8, B.y + B.h - th - 8);
+        rrect(tx, ty, tw, th, 7); ctx.fillStyle = C.ink; ctx.fill();
+        txt(dates[hi], tx + 11, ty + 15, { a: 'left', s: 11, f: 'mono', c: C.goldLight, w: 700 });
+        txt(lang === 'zh' ? `大盘：${(hs[hi]*100).toFixed(1)} 万` : `CSI 300: ${hs[hi].toFixed(2)}x`, tx + 11, ty + 33, { a: 'left', s: 11, f: 'mono', c: '#FFFDF9' });
+      }
+    }
+  },
+
+  // 04: PICKING REAL GOOD BUSINESSES (5 plain criteria!)
+  {
+    dur: 8.6,
+    kicker: { zh: '04 · 第一步：只买实打实赚钱的好公司', en: '04 · STEP 1: OWN REAL, PROFITABLE BUSINESSES' },
+    cap: { zh: '用 5 把尺子挑好公司：任意一天买进拿满 3 年，100% 赚钱', en: 'Five business tests: every single 3-year hold ended positive.' },
+    sub: { zh: '不听故事、不猜涨停，只看公司能不能真金白银赚回现金、大方分红、账面扎实；合在一起 11 年平均每年赚 +8.6%。',
+           en: 'Ignore hype. Focus on real cash flow, steady dividends, clean earnings, and fair prices: +8.6%/yr with a 100% 3-year win rate.' },
+    draw(p, t) {
+      const B = chartBox();
+      const compact = W < 700;
+      const pillars = [
+        { zh: compact ? '高现金分红' : '真金白银高分红', en: 'Cash Dividends', cagr: 10.54, r3: 96.8 },
+        { zh: compact ? '赚钱少水分' : '利润扎实少水分', en: 'Clean Profits',  cagr: 9.11,  r3: 86.3 },
+        { zh: compact ? '稳健少折腾' : '持续分红少折腾', en: 'Steady Payouts', cagr: 8.42,  r3: 81.7 },
+        { zh: compact ? '大盘现金牛' : '现金充裕大公司', en: 'Large Cash Cows',cagr: 6.75,  r3: 83.6 },
+        { zh: compact ? '健康又便宜' : '账面健康且便宜', en: 'Healthy & Fair', cagr: 4.70,  r3: 84.9 }
+      ];
+
+      const bannerH = compact ? 74 : 66;
+      const topH = B.h - bannerH - 58;
+      const colGap = Math.max(8, B.w * 0.02);
+      const colW = (B.w - colGap * 4) / 5;
+      const baseLine = B.y + topH;
+
+      ctx.strokeStyle = C.lineStrong;
+      ctx.beginPath(); ctx.moveTo(B.x, baseLine); ctx.lineTo(B.x + B.w, baseLine); ctx.stroke();
+
+      pillars.forEach((pl, idx) => {
+        const k = easeOut(seg(p, 0.04 + idx * 0.08, 0.42 + idx * 0.08));
+        const x = B.x + idx * (colW + colGap);
+        const h = (pl.cagr / 12.0) * Math.max(40, topH - 28) * k;
+        const y = baseLine - h;
+
+        rrect(x, y, colW, Math.max(4, h), 8);
+        const gr = ctx.createLinearGradient(x, y, x, baseLine);
+        gr.addColorStop(0, C.emerald);
+        gr.addColorStop(1, 'rgba(14, 110, 80, 0.16)');
+        ctx.fillStyle = gr; ctx.fill();
+        ctx.strokeStyle = C.emerald; ctx.lineWidth = 1.2; ctx.stroke();
+
+        if (k > 0.25) {
+          txt(`+${pl.cagr.toFixed(1)}%/年`, x + colW / 2, y - 13, { s: Math.min(16, colW * 0.15 + 6), w: 700, f: 'mono', c: C.emerald, al: k });
+          txt(lang === 'zh' ? pl.zh : pl.en, x + colW / 2, baseLine + 15, { s: Math.min(13, colW * 0.11 + 5), w: 600, c: C.ink, al: k });
+          txt(lang === 'zh' ? `拿3年赚钱概率 ${pl.r3}%` : `3Y Win ${pl.r3}%`, x + colW / 2, baseLine + 32, { s: 10.5, c: C.muted, al: k });
+        }
+      });
+
+      const k2 = easeOut(seg(p, 0.50, 0.80));
+      if (k2 > 0.01) {
+        const by = baseLine + 48;
+        ctx.save(); ctx.globalAlpha = k2;
+        rrect(B.x, by, B.w, bannerH, 12);
+        ctx.fillStyle = C.ink; ctx.fill();
+
+        const stats = compact ? [
+          ['+8.6%/年', lang === 'zh' ? '好公司组合' : '5-Core CAGR'],
+          ['−22.7%',  lang === 'zh' ? '最深只跌' : 'Max Drop'],
+          ['100%',    lang === 'zh' ? '拿3年全赚' : '3Y Win']
+        ] : (lang === 'zh' ? [
+          ['5 把尺子合在一起', '11 年真实市场实测'],
+          ['+8.6% / 年', '同期大盘反而微跌 −0.8%'],
+          ['−22.7%', '最大跌幅砍掉整整一半'],
+          ['100%', '任意一天买进拿满 3 年全部赚钱']
+        ] : [
+          ['All 5 Combined', '11-Year Real Market Test'],
+          ['+8.6% / yr', 'vs CSI 300 −0.8% / yr'],
+          ['−22.7%', 'Max Drop Cut in Half'],
+          ['100%', 'Every 3-Year Window Profitable']
+        ]);
+        const sw = B.w / stats.length;
+        stats.forEach((st, i) => {
+          const sx = B.x + i * sw + sw / 2;
+          if (i > 0) {
+            ctx.strokeStyle = 'rgba(246, 242, 234, 0.16)';
+            ctx.beginPath(); ctx.moveTo(B.x + i * sw, by + 12); ctx.lineTo(B.x + i * sw, by + bannerH - 12); ctx.stroke();
+          }
+          const isGold = i === stats.length - 1;
+          txt(st[0], sx, by + bannerH * 0.37, { s: (!compact && i === 0) ? 15 : 20, w: 700, f: (!compact && i === 0) ? 'serif' : 'mono', c: isGold ? C.goldLight : '#FFFDF9' });
+          txt(st[1], sx, by + bannerH * 0.73, { s: 10.5, c: 'rgba(246, 242, 234, 0.75)' });
+        });
+        ctx.restore();
+      }
+    }
+  },
+
+  // 05: DON'T PUT ALL EGGS IN ONE BASKET — REAL 11Y MULTI-ASSET CURVES + HOVER
+  {
+    dur: 9.8,
+    kicker: { zh: '05 · 第二步：装上 Ballast 压舱石', en: '05 · STEP 2: ADDING THE BALLAST' },
+    cap: { zh: '好股票配黄金、美股和国债：11 年翻 3 倍，最深只跌 10%', en: 'Stocks + Gold + US + Bonds: 3x in 11 years, max drop ~10%.' },
+    sub: { zh: '东方不亮西方亮：哪样涨太多就自动落袋一点，哪样跌多了就顺手补一点。鼠标移到曲线上，可以逐月查看真实净值。',
+           en: 'When one asset surges, trim calmly; when another dips, top it up. Hover anywhere on the curves to inspect real monthly results.' },
+    draw(p, t) {
+      const B = chartBox();
+      const dates = REAL.dates, hs = REAL.hs300, cb = REAL.core_band, erp = REAL.erp_tilt;
+      const n = dates.length;
+      const prog = easeOut(seg(p, 0.03, 0.76)) * (n - 1);
+      const hiIdx = Math.floor(prog);
+      const minV = 0.65, maxV = 3.25;
+      const xOf = i => B.x + (i / (n - 1)) * B.w;
+      const yOf = v => B.y + B.h - ((v - minV) / (maxV - minV)) * B.h;
+
+      [1.0, 1.5, 2.0, 2.5, 3.0].forEach(v => {
+        const y = yOf(v);
+        ctx.strokeStyle = v === 1.0 ? C.lineStrong : C.line; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(B.x, y); ctx.lineTo(B.x + B.w, y); ctx.stroke();
+        txt(lang === 'zh' ? `${(v*100).toFixed(0)}万` : `${v.toFixed(1)}x`, B.x - 8, y, { a: 'right', s: 10.5, f: 'mono', c: C.muted });
+      });
+
+      const oosI = dates.findIndex(d => d >= '2021-01');
+      if (oosI > 0) {
+        const ox = xOf(oosI);
+        ctx.save();
+        ctx.fillStyle = 'rgba(14, 110, 80, 0.035)';
+        ctx.fillRect(ox, B.y, B.x + B.w - ox, B.h);
+        ctx.setLineDash([4, 4]); ctx.strokeStyle = 'rgba(14, 110, 80, 0.35)';
+        ctx.beginPath(); ctx.moveTo(ox, B.y); ctx.lineTo(ox, B.y + B.h); ctx.stroke();
+        if (W >= 640) {
+          txt(lang === 'zh' ? '← 前 6 年检验' : '← 2015–2020', ox - 10, B.y + 11, { a: 'right', s: 10.5, c: C.muted });
+        }
+        txt(lang === 'zh' ? '近 6 年熊市大考依然每年 +10.5% →' : '2021–2026 Live Test: +10.5%/yr →', ox + 8, B.y + 11, { a: 'left', s: 10.5, c: C.emerald, w: 700 });
+        ctx.restore();
+      }
+      for (let i = 0; i < n; i++) {
+        if (dates[i].endsWith('-01') && (+dates[i].slice(0, 4)) % 2 === 0) {
+          txt(dates[i].slice(0, 4), xOf(i), B.y + B.h + 14, { s: 10.5, f: 'mono', c: C.muted });
+        }
+      }
+
+      if (hiIdx > 1) {
+        ctx.beginPath();
+        for (let i = 0; i <= hiIdx; i++) i ? ctx.lineTo(xOf(i), yOf(erp[i])) : ctx.moveTo(xOf(i), yOf(erp[i]));
+        for (let i = hiIdx; i >= 0; i--) ctx.lineTo(xOf(i), yOf(hs[i]));
+        ctx.closePath();
+        const ga = ctx.createLinearGradient(0, B.y, 0, B.y + B.h);
+        ga.addColorStop(0, 'rgba(14, 110, 80, 0.17)');
+        ga.addColorStop(1, 'rgba(182, 130, 40, 0.03)');
+        ctx.fillStyle = ga; ctx.fill();
+      }
+
+      function strokeCurve(arr, color, lw, dash = null) {
+        ctx.save(); if (dash) ctx.setLineDash(dash);
+        ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.lineJoin = 'round';
+        ctx.beginPath();
+        for (let i = 0; i <= hiIdx; i++) i ? ctx.lineTo(xOf(i), yOf(arr[i])) : ctx.moveTo(xOf(i), yOf(arr[i]));
+        ctx.stroke(); ctx.restore();
+      }
+      strokeCurve(hs, C.muted, 1.8, [5, 4]);
+      strokeCurve(cb, C.cobalt, 2.3);
+      strokeCurve(erp, C.emerald, 3.2);
+
+      // Gentle rebalancing pulses
+      [18, 42, 66, 92, 114].forEach(ri => {
+        if (ri <= hiIdx) {
+          const pulse = 1 + Math.sin(t * 3 + ri) * 0.25;
+          ctx.strokeStyle = 'rgba(182, 130, 40, 0.55)'; ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.arc(xOf(ri), yOf(erp[ri]), 5.8 * pulse, 0, Math.PI * 2); ctx.stroke();
+          ctx.fillStyle = C.gold; ctx.beginPath(); ctx.arc(xOf(ri), yOf(erp[ri]), 2.5, 0, Math.PI * 2); ctx.fill();
+        }
+      });
+
+      const lw = Math.min(340, B.w * 0.72), lh = 96;
+      rrect(B.x + 8, B.y + 24, lw, lh, 10);
+      ctx.fillStyle = 'rgba(255,253,249,0.93)'; ctx.fill();
+      ctx.strokeStyle = C.line; ctx.stroke();
+      const rows = lang === 'zh' ? [
+        [C.emerald, '股债金 + 便宜多买  100万→302万 · 年化 +10.2% · 最深跌 10.4%'],
+        [C.cobalt,  '股债金稳健搭配    100万→282万 · 年化  +9.5% · 最深跌  9.9%'],
+        [C.muted,   '同期大盘（沪深300）100万→ 92万 · 年化  −0.8% · 最深跌 45.6%']
+      ] : [
+        [C.emerald, 'Balanced + Value  3.02x · +10.2%/yr · Max drop −10.4%'],
+        [C.cobalt,  'Balanced Core     2.82x ·  +9.5%/yr · Max drop  −9.9%'],
+        [C.muted,   'CSI 300 Index     0.92x ·  −0.8%/yr · Max drop −45.6%']
+      ];
+      rows.forEach(([col, text], idx) => {
+        const ry = B.y + 42 + idx * 26;
+        ctx.fillStyle = col; ctx.fillRect(B.x + 18, ry - 2.5, 11, 5);
+        txt(text, B.x + 35, ry, { a: 'left', s: Math.min(11, lw * 0.032), c: idx === 0 ? C.ink : C.soft, w: idx === 0 ? 700 : 500 });
+      });
+
+      if (mouse.inside && mouse.x >= B.x && mouse.x <= B.x + B.w && mouse.y >= B.y && mouse.y <= B.y + B.h) {
+        const hi = clamp(Math.round(((mouse.x - B.x) / B.w) * (n - 1)), 0, hiIdx);
+        const hx = xOf(hi);
+        ctx.save(); ctx.strokeStyle = 'rgba(20, 35, 31, 0.35)'; ctx.setLineDash([2, 3]);
+        ctx.beginPath(); ctx.moveTo(hx, B.y); ctx.lineTo(hx, B.y + B.h); ctx.stroke(); ctx.restore();
+        [[erp[hi], C.emerald], [cb[hi], C.cobalt], [hs[hi], C.muted]].forEach(([val, col]) => {
+          ctx.fillStyle = C.card; ctx.strokeStyle = col; ctx.lineWidth = 2.4;
+          ctx.beginPath(); ctx.arc(hx, yOf(val), 4.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        });
+        const tipW = 205, tipH = 82;
+        const tx = hx + 14 + tipW > B.x + B.w ? hx - tipW - 14 : hx + 14;
+        const ty = clamp(mouse.y - tipH / 2, B.y + 24, B.y + B.h - tipH - 6);
+        rrect(tx, ty, tipW, tipH, 8); ctx.fillStyle = C.ink; ctx.fill();
+        txt(dates[hi], tx + 12, ty + 16, { a: 'left', s: 11.5, f: 'mono', c: C.goldLight, w: 700 });
+        txt(lang === 'zh' ? `稳配+低买：${(erp[hi]*100).toFixed(1)} 万` : `Bal+Value: ${erp[hi].toFixed(2)}x`, tx + 12, ty + 36, { a: 'left', s: 11, c: '#6EE7B7' });
+        txt(lang === 'zh' ? `股债金稳配：${(cb[hi]*100).toFixed(1)} 万` : `Balanced : ${cb[hi].toFixed(2)}x`, tx + 12, ty + 53, { a: 'left', s: 11, c: '#93C5FD' });
+        txt(lang === 'zh' ? `同期大盘：${(hs[hi]*100).toFixed(1)} 万` : `CSI 300  : ${hs[hi].toFixed(2)}x`, tx + 12, ty + 70, { a: 'left', s: 11, c: '#CBD5E1' });
+      }
+    }
+  },
+
+  // 06: SIX GUARDS (Plain language, zero jargon!)
+  {
+    dur: 8.2,
+    kicker: { zh: '06 · Ballast 的六双眼睛', en: '06 · SIX BUILT-IN SAFEGUARDS' },
+    cap: { zh: '六套自动工具，帮你避坑、量冷热、管仓位', en: 'Six practical tools guard every move you make.' },
+    sub: { zh: '不是给你一堆看不懂的公式，而是把排雷、定投节奏、市场冷热、上下游景气和下跌保险全做成一目了然的看板。',
+           en: 'No black boxes—clear signals for avoiding landmines, pacing monthly savings, reading market heat, and hedging downturns.' },
+    draw(p, t) {
+      const B = chartBox();
+      const modules = [
+        { zh: '自动排雷挡问题股', en: 'Landmine Shield',   subZh: '提前拦下财务异常与立案公司', subEn: 'Flags risky filings early',     col: C.crimson },
+        { zh: '贵了少买·便宜多买', en: 'Value Compass',     subZh: '按全市场性价比自动微调仓位', subEn: 'Tilts weight by market value',  col: C.emerald },
+        { zh: '工资定投智能调速', en: 'Smart Monthly DCA', subZh: '低估多投一点、过热放慢脚步', subEn: 'Paces monthly savings calmly',  col: C.gold },
+        { zh: '可转债冷热温度计', en: 'Bond Heat Gauge',   subZh: '过热提醒 + 强赎红灯预警',   subEn: 'Overheat & call-risk alerts',   col: C.cobalt },
+        { zh: '产业链景气雷达',   en: 'Industry Radar',    subZh: '顺着领涨行业找到优质公司',   subEn: 'Tracks sector leadership',      col: C.emerald },
+        { zh: '极端大跌保险箱',   en: 'Crash Protection',  subZh: '算清对冲成本，应对极端行情', subEn: 'Clear cost for tail hedges',    col: C.gold }
+      ];
+
+      if (W < 760) {
+        const gap = 10, cw = (B.w - gap) / 2, ch = Math.min(82, (B.h - gap * 2) / 3);
+        modules.forEach((m, i) => {
+          const k = easeOut(seg(p, 0.06 + i * 0.10, 0.30 + i * 0.10));
+          const col = i % 2, row = Math.floor(i / 2);
+          const bx = B.x + col * (cw + gap), by = B.y + row * (ch + gap);
+          ctx.save(); ctx.globalAlpha = k;
+          rrect(bx, by, cw, ch, 10); ctx.fillStyle = 'rgba(255,253,249,0.94)'; ctx.fill();
+          ctx.strokeStyle = C.line; ctx.stroke();
+          ctx.fillStyle = m.col; ctx.beginPath(); ctx.arc(bx + 15, by + 22, 4, 0, Math.PI * 2); ctx.fill();
+          txt(lang === 'zh' ? m.zh : m.en, bx + 26, by + 22, { a: 'left', s: 12.5, w: 700, c: C.ink });
+          txt(lang === 'zh' ? m.subZh : m.subEn, bx + 14, by + ch - 22, { a: 'left', s: 10.5, c: m.col });
+          ctx.restore();
+        });
+        return;
+      }
+
+      const cx = B.x + B.w / 2, cy = B.y + B.h * 0.50;
+      const R = Math.min(B.w * 0.18, B.h * 0.42, 165);
+
+      ctx.strokeStyle = 'rgba(182, 130, 40, 0.42)'; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = C.line; ctx.beginPath(); ctx.arc(cx, cy, R * 0.58, 0, Math.PI * 2); ctx.stroke();
+
+      for (let k = 0; k < 60; k++) {
+        const a = (k / 60) * Math.PI * 2 - Math.PI / 2;
+        const len = k % 5 === 0 ? 8 : 3.5;
+        ctx.strokeStyle = k % 5 === 0 ? C.gold : 'rgba(20,35,31,0.18)';
+        ctx.lineWidth = k % 5 === 0 ? 1.5 : 1;
+        ctx.beginPath();
+        ctx.moveTo(cx + (R - len) * Math.cos(a), cy + (R - len) * Math.sin(a));
+        ctx.lineTo(cx + R * Math.cos(a), cy + R * Math.sin(a));
+        ctx.stroke();
+      }
+
+      const sweep = -Math.PI / 2 + easeInOut(seg(p, 0.04, 0.85)) * Math.PI * 2 + t * 0.12;
+      ctx.strokeStyle = C.gold; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + R * 0.90 * Math.cos(sweep), cy + R * 0.90 * Math.sin(sweep)); ctx.stroke();
+
+      ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(cx, cy, R * 0.36, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = C.gold; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx, cy, R * 0.36, 0, Math.PI * 2); ctx.stroke();
+      txt('BALLAST', cx, cy - 8, { s: Math.max(13, R * 0.135), w: 700, f: 'serif', c: '#FFFDF9' });
+      txt(lang === 'zh' ? '六重稳健守护' : 'SIX SAFEGUARDS', cx, cy + 12, { s: 10.5, c: C.goldLight });
+
+      const angles = [-Math.PI/3, 0, Math.PI/3, 2*Math.PI/3, Math.PI, -2*Math.PI/3];
+      const cw = Math.min(256, (B.w - R * 2 - 116) / 2), ch = 58;
+      modules.forEach((m, i) => {
+        const a = angles[i];
+        const k = easeOut(seg(p, 0.08 + i * 0.10, 0.28 + i * 0.10));
+        const nx = cx + R * Math.cos(a), ny = cy + R * Math.sin(a);
+        const isRight = i < 3;
+        const bx = isRight ? cx + R + 42 : cx - R - 42 - cw;
+        const row = isRight ? i : (5 - i);
+        const by = cy - ch * 1.5 - 16 + row * (ch + 16);
+
+        ctx.save(); ctx.globalAlpha = k;
+        ctx.strokeStyle = 'rgba(20,35,31,0.22)'; ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(nx, ny);
+        ctx.lineTo(isRight ? bx - 14 : bx + cw + 14, by + ch / 2);
+        ctx.lineTo(isRight ? bx : bx + cw, by + ch / 2);
+        ctx.stroke();
+
+        ctx.fillStyle = C.card; ctx.strokeStyle = m.col; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.arc(nx, ny, 6.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = m.col; ctx.beginPath(); ctx.arc(nx, ny, 2.8, 0, Math.PI * 2); ctx.fill();
+
+        rrect(bx, by, cw, ch, 10);
+        ctx.fillStyle = 'rgba(255,253,249,0.94)'; ctx.fill();
+        ctx.strokeStyle = C.line; ctx.lineWidth = 1; ctx.stroke();
+        txt(lang === 'zh' ? m.zh : m.en, bx + 14, by + 20, { a: 'left', s: 13.5, w: 700, c: C.ink });
+        txt(lang === 'zh' ? m.subZh : m.subEn, bx + 14, by + 40, { a: 'left', s: 11, c: m.col });
+        ctx.restore();
+      });
+    }
+  },
+
+  // 07: DAILY AUTOPILOT FLYWHEEL
+  {
+    dur: 8.2,
+    kicker: { zh: '07 · 每天收盘自动运转', en: '07 · QUIET DAILY AUTOPILOT' },
+    cap: { zh: '你专心工作与生活，Ballast 每天盘后帮你做好功课', en: 'Focus on your life. Ballast does the homework every afternoon.' },
+    sub: { zh: '不用天天盯盘焦虑：每天 16:00 自动更新全市场数据、跑完筛选与体检、写好通俗结论。所有持仓只留你电脑，买卖永远由你拍板。',
+           en: 'No screen-watching stress: updates market data at 16:00, screens good companies, and prepares a clear brief—100% private on your desk.' },
+    draw(p, t) {
+      const B = chartBox();
+      const compact = W < 740;
+      const yMid = B.y + (compact ? B.h * 0.28 : B.h * 0.40);
+      const stages = [
+        { tm: '15:00', zh: '股市收盘',     en: 'Market Close', dZh: '白天安心上班不盯盘', dEn: 'Zero daytime stress' },
+        { tm: '16:00', zh: '自动收齐数据', en: 'Data Update',  dZh: '36年历史·7600+标的', dEn: '36 yrs · 7,600+ assets' },
+        { tm: '16:15', zh: '精确筛好公司', en: 'Exact Screen', dZh: '账算得清·零胡编数字', dEn: 'Exact math, zero guess' },
+        { tm: '16:40', zh: 'AI 帮读公告',  en: 'AI Digest',    dZh: '提炼重点·多角度挑刺', dEn: 'Plain summaries' },
+        { tm: '17:00', zh: '清清楚楚清单', en: 'Clear Plan',   dZh: '一眼看懂·自己定买卖', dEn: 'You stay in control' }
+      ];
+
+      const x0 = B.x + 20, x1 = B.x + B.w - 20;
+      const trackProg = easeInOut(seg(p, 0.05, 0.80));
+
+      ctx.strokeStyle = C.line; ctx.lineWidth = 3; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(x0, yMid); ctx.lineTo(x1, yMid); ctx.stroke();
+
+      const px = lerp(x0, x1, trackProg);
+      const gr = ctx.createLinearGradient(x0, 0, x1, 0);
+      gr.addColorStop(0, C.emerald); gr.addColorStop(1, C.gold);
+      ctx.strokeStyle = gr; ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.moveTo(x0, yMid); ctx.lineTo(px, yMid); ctx.stroke();
+
+      ctx.fillStyle = C.gold; ctx.beginPath(); ctx.arc(px, yMid, 6.2, 0, Math.PI * 2); ctx.fill();
+
+      stages.forEach((st, i) => {
+        const sx = lerp(x0, x1, i / (stages.length - 1));
+        const reached = trackProg >= i / (stages.length - 1) - 0.02;
+        const k = easeOut(seg(p, 0.06 + i * 0.14, 0.26 + i * 0.14));
+
+        ctx.fillStyle = reached ? C.emerald : C.card;
+        ctx.strokeStyle = reached ? C.emerald : C.lineStrong; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.arc(sx, yMid, 8.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        if (reached) { ctx.fillStyle = '#FFFDF9'; ctx.beginPath(); ctx.arc(sx, yMid, 3, 0, Math.PI * 2); ctx.fill(); }
+
+        txt(st.tm, sx, yMid - 24, { s: compact ? 11.5 : 13.5, w: 700, f: 'mono', c: reached ? C.gold : C.muted, al: Math.max(0.35, k) });
+        txt(lang === 'zh' ? st.zh : st.en, sx, yMid + 24, { s: compact ? 11 : 13.5, w: 700, c: reached ? C.ink : C.muted, al: Math.max(0.35, k) });
+        if (!compact) txt(lang === 'zh' ? st.dZh : st.dEn, sx, yMid + 44, { s: 11, c: C.soft, al: k });
+      });
+
+      const kSeal = easeOut(seg(p, 0.55, 0.86));
+      if (kSeal > 0.01) {
+        const seals = lang === 'zh' ? [
+          ['36 年数据存在自己电脑', '从 1990 年至今全量归档，绝不把你的持仓上传云端'],
+          ['算账归代码，阅读归 AI', '所有收益和风险数字精确算出，AI 只帮你读公告写人话'],
+          ['方向盘永远握在你手里', '几分钟看清怎么配、怎么调，每一笔钱都由你亲手决定']
+        ] : [
+          ['36 Years Kept Locally', 'Full history since 1990 on your own disk—never uploaded'],
+          ['Exact Math + Clear AI', 'Code calculates every number; AI reads filings in plain words'],
+          ['You Hold the Wheel', 'Review a clear plan in minutes; every order stays manual']
+        ];
+        ctx.save(); ctx.globalAlpha = kSeal;
+        if (compact) {
+          const sy0 = yMid + 54, sh = 50, gap = 8;
+          seals.forEach((s, idx) => {
+            const sy = sy0 + idx * (sh + gap);
+            rrect(B.x, sy, B.w, sh, 9); ctx.fillStyle = 'rgba(255,253,249,0.93)'; ctx.fill();
+            ctx.strokeStyle = C.line; ctx.stroke();
+            txt(s[0], B.x + 12, sy + 18, { a: 'left', s: 12.5, w: 700, c: C.emerald });
+            txt(s[1], B.x + 12, sy + 36, { a: 'left', s: 10.5, c: C.soft });
+          });
+        } else {
+          const sy = yMid + 82, sh = Math.min(72, B.y + B.h - sy), gap = 14, sw = (B.w - gap * 2) / 3;
+          seals.forEach((s, idx) => {
+            const sx = B.x + idx * (sw + gap);
+            rrect(sx, sy, sw, Math.max(58, sh), 10);
+            ctx.fillStyle = 'rgba(255,253,249,0.93)'; ctx.fill();
+            ctx.strokeStyle = C.line; ctx.stroke();
+            txt(s[0], sx + 14, sy + 22, { a: 'left', s: 13.5, w: 700, c: C.emerald });
+            txt(s[1], sx + 14, sy + 44, { a: 'left', s: 11, c: C.soft });
+          });
+        }
+        ctx.restore();
+      }
+    }
+  },
+
+  // 08: INTERACTIVE CALCULATOR (Salary vs Compounding + Crash Shock)
+  {
+    dur: 14.0,
+    kicker: { zh: '08 · 亲手算一算你的未来', en: '08 · TRY IT WITH YOUR OWN NUMBERS' },
+    cap: { zh: '调一调工资储蓄和年限，看看复利能帮你走多远', en: 'Adjust your savings and horizon to see compounding live.' },
+    sub: { zh: '拖动下面的启动资金、每月工资储蓄和坚持年限，实时对比「只攒工资」「稳健复利」与「中途大跌」的真实差距。',
+           en: 'Drag the sliders below to compare salary-only saving, steady compounding, and the long-term cost of a deep crash.' },
+    draw() { drawLabChart(); }
+  }
+];
+
+// =========================================================================
+// LIVE SANDBOX LOGIC
+// =========================================================================
+const labState = { mode: 'erp', init: 50, dca: 1.2, yrs: 25, shock: true };
+const MODES = {
+  bank: { r: 0.020,  shockDD: 0.000,  col: C.muted },
+  five: { r: 0.0856, shockDD: -0.227, col: C.cobalt },
+  core: { r: 0.0953, shockDD: -0.099, col: C.emeraldLight },
+  erp:  { r: 0.1018, shockDD: -0.104, col: C.emerald },
+  wild: { r: 0.000,  shockDD: -0.456, col: C.crimson, wild: true }
+};
+
+function simSeries(init, dcaMonthly, yrs, modeKey, deepShock = false) {
+  const m = MODES[modeKey];
+  const arr = [init], princ = [init];
+  let w = init, pr = init;
+  for (let y = 1; y <= yrs; y++) {
+    let annualR = m.r;
+    if (m.wild) annualR = (y % 2 === 1) ? 0.40 : -0.35;
+    else if (deepShock && y === 5) annualR = -0.456;
+    else if (!deepShock && labState.shock && y === 5 && modeKey !== 'bank') annualR = m.shockDD;
+    w = (w + dcaMonthly * 12) * (1 + annualR);
+    pr += dcaMonthly * 12;
+    arr.push(w); princ.push(pr);
+  }
+  return { arr, princ };
+}
+
+function updateLabKPIs() {
+  const main = simSeries(labState.init, labState.dca, labState.yrs, labState.mode, false);
+  const deep = simSeries(labState.init, labState.dca, labState.yrs, labState.mode === 'wild' ? 'erp' : labState.mode, true);
+  const fin = main.arr[main.arr.length - 1];
+  const pr = main.princ[main.princ.length - 1];
+  const gain = fin - pr;
+  const gainPct = fin > 0 ? (gain / fin * 100) : 0;
+  const mult = pr > 0 ? (fin / pr) : 1;
+
+  $('kFinal').textContent = fmtWan(fin);
+  $('kFinalSub').textContent = lang === 'zh' ? `是只攒工资的 ${mult.toFixed(1)} 倍` : `${mult.toFixed(1)}x salary saved`;
+  $('kPrinc').textContent = fmtWan(pr);
+  $('kPrincSub').textContent = lang === 'zh'
+    ? `启动 ${labState.init}万 + 攒工资 ${Math.round(labState.dca * 12 * labState.yrs)}万`
+    : `Init ${labState.init}0k + Saved ${Math.round(labState.dca * 12 * labState.yrs)}0k`;
+  $('kComp').textContent = (gain >= 0 ? '+' : '−') + fmtWan(Math.abs(gain));
+  $('kCompSub').textContent = lang === 'zh'
+    ? (gain >= 0 ? `占总资产 ${gainPct.toFixed(0)}%（全是钱生钱）` : '追涨杀跌反而亏掉本金')
+    : (gain >= 0 ? `${gainPct.toFixed(0)}% from compounding` : 'Lost to heavy swings');
+
+  const diff = Math.max(0, fin - deep.arr[deep.arr.length - 1]);
+  if (labState.mode === 'wild') {
+    const erpClean = simSeries(labState.init, labState.dca, labState.yrs, 'erp', false);
+    const lost = erpClean.arr[erpClean.arr.length - 1] - fin;
+    $('kDiff').textContent = `−${fmtWan(lost)}`;
+    $('kDiffSub').textContent = lang === 'zh' ? '比稳健搭配少赚这么多' : 'Less than steady plan';
+  } else if (!labState.shock || labState.mode === 'bank') {
+    $('kDiff').textContent = lang === 'zh' ? '勾选大熊市对比' : 'Check bear shock';
+    $('kDiffSub').textContent = lang === 'zh' ? '看少跌一次能多留多少钱' : 'See crash impact';
+  } else {
+    $('kDiff').textContent = `+${fmtWan(diff)}`;
+    $('kDiffSub').textContent = lang === 'zh' ? '稳控 −10% 比狠跌 −45% 多留住' : 'Saved vs a −45% crash';
+  }
+}
+
+function drawLabChart() {
+  const B = chartBox(true);
+  const main = simSeries(labState.init, labState.dca, labState.yrs, labState.mode, false);
+  const deep = (labState.shock && labState.mode !== 'bank' && labState.mode !== 'wild')
+    ? simSeries(labState.init, labState.dca, labState.yrs, labState.mode, true) : null;
+  const erpRef = labState.mode === 'wild'
+    ? simSeries(labState.init, labState.dca, labState.yrs, 'erp', false) : null;
+
+  const yrs = labState.yrs;
+  const maxVal = Math.max(...main.arr, ...(deep ? deep.arr : [0]), ...(erpRef ? erpRef.arr : [0]), main.princ[yrs] * 1.25) * 1.14;
+  const xOf = y => B.x + (y / yrs) * B.w;
+  const yOf = v => B.y + B.h - (v / maxVal) * B.h;
+
+  ctx.strokeStyle = C.line; ctx.lineWidth = 1;
+  for (let k = 1; k <= 4; k++) {
+    const v = (maxVal * k) / 4.4, y = yOf(v);
+    ctx.beginPath(); ctx.moveTo(B.x, y); ctx.lineTo(B.x + B.w, y); ctx.stroke();
+    txt(fmtWan(v), B.x - 8, y, { a: 'right', s: 10, f: 'mono', c: C.muted });
+  }
+  const step = yrs > 24 ? 5 : yrs > 12 ? 3 : 2;
+  for (let y = 0; y <= yrs; y += step) {
+    txt(lang === 'zh' ? `${y}年` : `Y${y}`, xOf(y), B.y + B.h + 13, { s: 10, f: 'mono', c: C.muted });
+  }
+
+  // Salary saved alone band
+  ctx.beginPath();
+  ctx.moveTo(xOf(0), yOf(0));
+  for (let y = 0; y <= yrs; y++) ctx.lineTo(xOf(y), yOf(main.princ[y]));
+  ctx.lineTo(xOf(yrs), yOf(0)); ctx.closePath();
+  ctx.fillStyle = 'rgba(20, 35, 31, 0.065)'; ctx.fill();
+
+  // Compounding extra ribbon
+  ctx.beginPath();
+  for (let y = 0; y <= yrs; y++) y ? ctx.lineTo(xOf(y), yOf(main.arr[y])) : ctx.moveTo(xOf(y), yOf(main.arr[y]));
+  for (let y = yrs; y >= 0; y--) ctx.lineTo(xOf(y), yOf(main.princ[y]));
+  ctx.closePath();
+  ctx.fillStyle = labState.mode === 'wild' ? 'rgba(194, 62, 46, 0.12)' : 'rgba(182, 130, 40, 0.24)'; ctx.fill();
+
+  if (deep) {
+    ctx.save(); ctx.setLineDash([5, 4]); ctx.strokeStyle = C.crimson; ctx.lineWidth = 2.0;
+    ctx.beginPath();
+    for (let y = 0; y <= yrs; y++) y ? ctx.lineTo(xOf(y), yOf(deep.arr[y])) : ctx.moveTo(xOf(y), yOf(deep.arr[y]));
+    ctx.stroke(); ctx.restore();
+    txt((lang === 'zh' ? '若中途狠跌 −45%：' : 'With −45% crash: ') + fmtWan(deep.arr[yrs]),
+        xOf(yrs) - 8, Math.min(B.y + B.h - 28, yOf(deep.arr[yrs]) + 22), { a: 'right', s: 10.5, f: 'mono', c: C.crimson, w: 600 });
+  }
+  if (erpRef) {
+    ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = C.emerald; ctx.lineWidth = 2.0;
+    ctx.beginPath();
+    for (let y = 0; y <= yrs; y++) y ? ctx.lineTo(xOf(y), yOf(erpRef.arr[y])) : ctx.moveTo(xOf(y), yOf(erpRef.arr[y]));
+    ctx.stroke(); ctx.restore();
+    txt((lang === 'zh' ? '对比稳健搭配：' : 'Steady plan: ') + fmtWan(erpRef.arr[yrs]),
+        xOf(yrs) - 8, Math.max(B.y + 12, yOf(erpRef.arr[yrs]) - 11), { a: 'right', s: 11, f: 'mono', c: C.emerald, w: 700 });
+  }
+
+  // Salary saved line + direct label
+  ctx.strokeStyle = 'rgba(20, 35, 31, 0.42)'; ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  for (let y = 0; y <= yrs; y++) y ? ctx.lineTo(xOf(y), yOf(main.princ[y])) : ctx.moveTo(xOf(y), yOf(main.princ[y]));
+  ctx.stroke();
+  txt((lang === 'zh' ? '只攒工资 ' : 'Salary only ') + fmtWan(main.princ[yrs]),
+      xOf(yrs) - 8, Math.min(B.y + B.h - 8, yOf(main.princ[yrs]) - 9), { a: 'right', s: 10.5, c: C.soft, f: 'mono' });
+
+  const mCol = MODES[labState.mode].col;
+  ctx.strokeStyle = mCol; ctx.lineWidth = 3.2; ctx.lineCap = 'round';
+  ctx.beginPath();
+  for (let y = 0; y <= yrs; y++) y ? ctx.lineTo(xOf(y), yOf(main.arr[y])) : ctx.moveTo(xOf(y), yOf(main.arr[y]));
+  ctx.stroke();
+
+  ctx.fillStyle = C.card; ctx.strokeStyle = mCol; ctx.lineWidth = 2.6;
+  ctx.beginPath(); ctx.arc(xOf(yrs), yOf(main.arr[yrs]), 5.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  txt(fmtWan(main.arr[yrs]), xOf(yrs) - 10, Math.max(B.y + 12, yOf(main.arr[yrs]) - 14), { a: 'right', s: 13.5, f: 'mono', c: mCol, w: 700 });
+}
+
+// =========================================================================
+// TIMELINE & CONTROLS
+// =========================================================================
+const starts = [];
+let acc = 0;
+SCENES.forEach(s => { starts.push(acc); acc += s.dur; });
+const TOTAL = acc;
+const XF = 0.65;
+
+const chapBar = $('chapBar');
+SCENES.forEach((_, i) => {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.innerHTML = '<i></i><span></span>';
+  b.onclick = () => jumpTo(i);
+  chapBar.appendChild(b);
+});
+
+let clock = reducedMotion ? starts[0] + SCENES[0].dur * 0.85 : 0;
+let playing = !reducedMotion;
+let lastTs = null;
+let curScene = -1;
+let capTimer = null;
+
+function applyHash() {
+  const hashM = /^#c(\d)$/.exec(location.hash);
+  if (hashM && SCENES[+hashM[1]]) {
+    const idx = +hashM[1];
+    playing = false;
+    syncPlayBtn();
+    clock = starts[idx] + SCENES[idx].dur * (idx === SCENES.length - 1 ? 0.5 : 0.80);
+    updateCaption(idx, true);
+  }
+}
+window.addEventListener('hashchange', applyHash);
+applyHash();
+
+function jumpTo(idx, progFrac = null) {
+  idx = clamp(idx, 0, SCENES.length - 1);
+  const f = progFrac !== null ? progFrac : (idx === SCENES.length - 1 ? 0.5 : (playing ? 0.02 : 0.80));
+  clock = starts[idx] + SCENES[idx].dur * f;
+  if (idx === SCENES.length - 1) { playing = false; syncPlayBtn(); }
+  updateCaption(idx, true);
+}
+
+function syncPlayBtn() {
+  $('ppBtn').textContent = playing ? '❚❚' : '▶';
+  $('ppBtn').setAttribute('aria-label', playing ? UI[lang].pause : UI[lang].play);
+}
+syncPlayBtn();
+
+function updateCaption(i, instant = false) {
+  const isLab = (i === SCENES.length - 1);
+  $('lab').classList.toggle('open', isLab);
+  $('labJumpBtn').classList.toggle('active', isLab);
+  $('labJumpBtn').textContent = isLab ? UI[lang].labBack : UI[lang].labJump;
+
+  if (i === curScene && !instant) return;
+  curScene = i;
+  const cap = $('cap');
+  if (instant) {
+    clearTimeout(capTimer);
+    $('capK').textContent = SCENES[i].kicker[lang];
+    $('capH').textContent = SCENES[i].cap[lang];
+    $('capP').textContent = SCENES[i].sub[lang];
+    cap.classList.add('on');
+  } else {
+    cap.classList.remove('on');
+    clearTimeout(capTimer);
+    capTimer = setTimeout(() => {
+      $('capK').textContent = SCENES[i].kicker[lang];
+      $('capH').textContent = SCENES[i].cap[lang];
+      $('capP').textContent = SCENES[i].sub[lang];
+      cap.classList.add('on');
+    }, 240);
+  }
+  [...chapBar.children].forEach((b, k) => b.classList.toggle('on', k === i));
+}
+
+function syncSliderLabels() {
+  $('vInit').textContent = lang === 'zh' ? `¥${labState.init} 万` : `¥${labState.init}0k`;
+  $('vDca').textContent = lang === 'zh' ? `¥${labState.dca.toFixed(1)} 万/月` : `¥${(labState.dca*10).toFixed(0)}k/mo`;
+  $('vYrs').textContent = lang === 'zh' ? `${labState.yrs} 年` : `${labState.yrs} yrs`;
+}
+
+function applyLang() {
+  document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+  const u = UI[lang];
+  $('brandSub').textContent = u.brandSub;
+  $('langBtn').textContent = u.langBtn;
+  $('kbdHint').textContent = u.kbd;
+  $('lblInit').textContent = u.init;
+  $('lblDca').textContent = u.dca;
+  $('lblYrs').textContent = u.yrs;
+  $('lblShock').textContent = u.shock;
+  $('kLblFinal').textContent = u.kFinal;
+  $('kLblPrinc').textContent = u.kPrinc;
+  $('kLblComp').textContent = u.kComp;
+  $('kLblDiff').textContent = u.kDiff;
+  [...chapBar.children].forEach((b, k) => b.lastChild.textContent = u.chapters[k]);
+  document.querySelectorAll('.preset-btn').forEach(b => { b.textContent = u.presets[b.dataset.mode]; });
+  syncSliderLabels(); updateLabKPIs(); syncPlayBtn();
+  updateCaption(Math.max(0, curScene), true);
+}
+
+$('ppBtn').onclick = () => { playing = !playing; syncPlayBtn(); };
+$('langBtn').onclick = () => { lang = lang === 'zh' ? 'en' : 'zh'; applyLang(); };
+$('brandBtn').onclick = () => { playing = true; syncPlayBtn(); jumpTo(0, 0.01); };
+$('labJumpBtn').onclick = () => {
+  if (curScene === SCENES.length - 1) { playing = true; syncPlayBtn(); jumpTo(0, 0.01); }
+  else jumpTo(SCENES.length - 1, 0.5);
+};
+
+document.querySelectorAll('.preset-btn').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('on'));
+    btn.classList.add('on'); labState.mode = btn.dataset.mode; updateLabKPIs();
+  };
+});
+$('sInit').oninput = e => { labState.init = +e.target.value; syncSliderLabels(); updateLabKPIs(); };
+$('sDca').oninput  = e => { labState.dca  = +e.target.value; syncSliderLabels(); updateLabKPIs(); };
+$('sYrs').oninput  = e => { labState.yrs  = +e.target.value; syncSliderLabels(); updateLabKPIs(); };
+$('chkShock').onchange = e => { labState.shock = e.target.checked; updateLabKPIs(); };
+
+window.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
+  if (e.code === 'Space') { e.preventDefault(); playing = !playing; syncPlayBtn(); }
+  else if (e.code === 'ArrowRight') jumpTo(curScene + 1);
+  else if (e.code === 'ArrowLeft')  jumpTo(curScene - 1);
+  else if (e.key >= '1' && e.key <= '8') jumpTo(+e.key - 1);
+  else if (e.key.toLowerCase() === 'l') { lang = lang === 'zh' ? 'en' : 'zh'; applyLang(); }
+});
+
+function drawSceneAlpha(i, p, t, alpha) {
+  if (alpha <= 0.001) return;
+  if (alpha >= 0.999) { SCENES[i].draw(clamp(p), t); return; }
+  if (off.width !== cv.width || off.height !== cv.height) { off.width = cv.width; off.height = cv.height; }
+  const oc = off.getContext('2d');
+  oc.setTransform(1, 0, 0, 1, 0, 0); oc.clearRect(0, 0, off.width, off.height);
+  oc.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const real = ctx; ctx = oc;
+  try { SCENES[i].draw(clamp(p), t); } finally { ctx = real; }
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = alpha; ctx.drawImage(off, 0, 0); ctx.restore();
+}
+
+function tick(now) {
+  if (window.__rendering) return;
+  const t = now / 1000;
+  if (lastTs !== null && playing) {
+    clock += Math.min(0.05, t - lastTs);
+    if (clock >= starts[SCENES.length - 1] + 0.5 && curScene === SCENES.length - 1) {
+      playing = false; syncPlayBtn();
+    } else if (clock >= TOTAL) {
+      clock -= TOTAL;
+    }
+  }
+  lastTs = t;
+
+  let i = starts.length - 1;
+  for (let k = starts.length - 1; k >= 0; k--) { if (starts[k] <= clock) { i = k; break; } }
+  const lt = clock - starts[i], p = lt / SCENES[i].dur;
+
+  drawBackdrop(t, i);
+  const rem = SCENES[i].dur - lt;
+  if (rem < XF && i < SCENES.length - 1) {
+    const xf = easeInOut(1 - rem / XF);
+    drawSceneAlpha(i, p, t, 1 - xf);
+    drawSceneAlpha(i + 1, 0.01, t, xf);
+  } else {
+    drawSceneAlpha(i, p, t, 1);
+  }
+
+  updateCaption(i);
+  [...chapBar.children].forEach((b, k) => {
+    b.firstChild.style.width = (k < i ? 100 : k === i ? (i === SCENES.length - 1 ? 100 : clamp(p) * 100) : 0) + '%';
+  });
+  requestAnimationFrame(tick);
+}
+
+window.__jump = jumpTo;
+window.__pause = () => { playing = false; syncPlayBtn(); };
+window.__total = () => TOTAL;
+
+applyLang();
+requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
